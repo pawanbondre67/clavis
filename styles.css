@@ -298,3 +298,16 @@ input::placeholder{color:var(--faint)}
 .search-wrap input{padding-left:44px}
 .list-row .ph{font-size:17px;margin-right:6px;color:var(--accent)}
 .field label .ph{font-size:15px;margin-right:4px;color:var(--accent)}
+
+/* ---- Creative CTA buttons (Log in / Create account + primary actions) ---- */
+.btn-primary{position:relative;overflow:hidden;background:linear-gradient(135deg,#53e6b1,#27bd84 55%,#159a6c);box-shadow:0 10px 26px rgba(62,207,151,.30),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .18s ease,box-shadow .18s ease,filter .18s ease}
+.btn-primary::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);transform:translateX(-120%);transition:transform .65s ease;pointer-events:none}
+.btn-primary:hover{transform:translateY(-1px);filter:brightness(1.06);box-shadow:0 16px 34px rgba(62,207,151,.40),inset 0 1px 0 rgba(255,255,255,.35)}
+.btn-primary:hover::after{transform:translateX(120%)}
+.btn-primary:active{transform:translateY(0) scale(.98)}
+.btn-primary .ph{transition:transform .18s ease}
+.btn-primary:hover .ph{transform:translateX(2px)}
+.landing-cta .btn{min-height:52px;padding:13px 28px;font-size:15px;border-radius:999px}
+.landing-cta .btn-ghost{background:rgba(255,255,255,.05);backdrop-filter:blur(6px);border-color:rgba(255,255,255,.20);box-shadow:inset 0 1px 0 rgba(255,255,255,.10);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease,color .18s ease}
+.landing-cta .btn-ghost:hover{border-color:var(--accent);color:var(--text);transform:translateY(-1px);box-shadow:0 12px 28px rgba(62,207,151,.20),inset 0 1px 0 rgba(255,255,255,.12)}
+.landing-cta .btn-ghost:active{transform:scale(.98)}
