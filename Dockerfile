@@ -19,7 +19,7 @@ VOLUME ["/app/data"]
 EXPOSE 8123
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-  CMD wget -qO- http://127.0.0.1:8123/api/health || exit 1
+  CMD-SHELL wget -qO- "http://127.0.0.1:${CLAVIS_PORT:-${PORT:-8123}}/api/health" || exit 1
 
 USER node
 CMD ["node", "server/server.js"]

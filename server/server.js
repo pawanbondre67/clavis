@@ -371,6 +371,18 @@ async function start() {
   storage = await createStorage();
   db = await storage.load();
   storageReady = Promise.resolve();
+  // Graceful shutdown for Docker/PaaS (SIGTERM to PID 1): stop accepting,
+  // flush pending writes, close storage, then exit. Force-exit after 5s.
+  const shutdown = (sig) => {
+    console.log(`[clavis] ${sig} received — shutting down...`);
+    server.close(async () => {
+      try { await flushSave(); if (storage?.close) await storage.close(); } catch { /* best effort */ }
+      process.exit(0);
+    });
+    setTimeout(() => process.exit(0), 5000).unref();
+  };
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+  process.on('SIGINT', () => shutdown('SIGINT'));
   server.listen(PORT, HOST, () => {
     const where = process.env.DATABASE_URL ? 'Postgres (DATABASE_URL)' : `file (${process.env.CLAVIS_DATA || path.join(__dirname, 'data.json')})`;
     console.log(`Clavis ${useTls ? 'HTTPS' : 'HTTP (no cert — WebCrypto needs HTTPS/localhost)'} on ${HOST}:${PORT} — storage: ${where} · secret: ${process.env.CLAVIS_SERVER_SECRET ? 'env/Secret Manager' : 'file'}`);

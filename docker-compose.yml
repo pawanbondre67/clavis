@@ -1,5 +1,5 @@
 services:
-  tijori:
+  clavis:
     build: .
     environment:
       CLAVIS_NO_TLS: "1"
@@ -22,7 +22,7 @@ services:
       - caddy_data:/data
       - caddy_config:/config
     depends_on:
-      - tijori
+      - clavis
     restart: unless-stopped
 
 volumes:
