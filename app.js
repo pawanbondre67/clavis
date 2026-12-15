@@ -404,7 +404,6 @@ function bindEvents() {
   });
 
   const openAdd = () => openModal();
-  $('addBtnTop').addEventListener('click', openAdd);
   $('addBtnMain').addEventListener('click', openAdd);
   $('emptyAddBtn').addEventListener('click', openAdd);
 
@@ -502,8 +501,6 @@ function bindEvents() {
   });
 
   // Server-backed actions
-  $('acctModeLogin').addEventListener('click', () => setAcctMode('login'));
-  $('acctModeRegister').addEventListener('click', () => setAcctMode('register'));
   $('accountForm').addEventListener('submit', accountAuth);
   $('landingLoginBtn')?.addEventListener('click', () => showAuthPage('login'));
   $('landingRegisterBtn')?.addEventListener('click', () => showAuthPage('register'));
@@ -624,7 +621,6 @@ function setAcctMode(m) {
   const reg = m === 'register';
   $('acctNameWrap').hidden = !reg;
   $('acctConfirmWrap').hidden = !reg;
-  $('acctHeading').textContent = reg ? 'Create account' : 'Log in';
   $('acctSubmit').innerHTML = reg ? '<i class="ph ph-user-plus"></i> Create account & vault' : '<i class="ph ph-lock"></i> Log in & unlock vault';
   $('acctPassword').autocomplete = reg ? 'new-password' : 'current-password';
   $('acctError').textContent = '';
