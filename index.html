@@ -14,21 +14,50 @@
 
 <!-- ============ GATEWAY / LOCK SCREEN ============ -->
 <div id="authScreen" class="auth-screen">
-  <div class="auth-brand">
-    <div class="vault-ring" aria-hidden="true"><span class="vault-ring-core">C</span></div>
-    <p class="auth-wordmark">Clavis</p>
-    <h1>One key.<br>Your whole life,<br>safely inside.</h1>
-    <p class="auth-sub">Passwords, IDs, bank details, family sharing, legacy access and time capsules — behind one gateway.</p>
-    <ul class="auth-points">
-      <li><strong>Vault</strong> — every password &amp; document</li>
-      <li><strong>Family</strong> — share only what you choose</li>
-      <li><strong>Capsule &amp; Legacy</strong> — for tomorrow, and for trust</li>
-    </ul>
-  </div>
+  <!-- Landing / home screen -->
+  <section id="landingScreen" class="landing-screen">
+    <div class="landing-brand">
+      <div class="vault-ring" aria-hidden="true"><span class="vault-ring-core">C</span></div>
+      <p class="landing-wordmark">Clavis</p>
+      <h1>One key.<br>Your whole life,<br>safely inside.</h1>
+      <p class="landing-sub">Passwords, IDs, bank details, family sharing, legacy access and time capsules — behind one gateway.</p>
+      <ul class="landing-points">
+        <li><strong>Vault</strong> — every password &amp; document</li>
+        <li><strong>Family</strong> — share only what you choose</li>
+        <li><strong>Capsule &amp; Legacy</strong> — for tomorrow, and for trust</li>
+      </ul>
+      <div class="landing-cta">
+        <button id="landingLoginBtn" class="btn btn-primary" type="button">Log in</button>
+        <button id="landingRegisterBtn" class="btn btn-ghost" type="button">Create account</button>
+      </div>
+    </div>
+    <div class="landing-preview" aria-hidden="true">
+      <div class="preview-search">Search your life… try “bank”, “wifi”</div>
+      <div class="preview-chips"><span class="chip">All</span><span class="chip">Passwords</span><span class="chip">Bank &amp; Money</span><span class="chip">IDs &amp; Documents</span></div>
+      <div class="preview-card"><span class="avatar">G</span><span><strong>Gmail</strong><br><span class="muted">pawan.demo@gmail.com</span></span><span class="preview-secret">••••••••</span></div>
+      <div class="preview-card"><span class="avatar">W</span><span><strong>Home Wi-Fi</strong><br><span class="muted">Shared with family</span></span><span class="preview-badge">Family</span></div>
+      <div class="preview-card"><span class="avatar">P</span><span><strong>Passport</strong><br><span class="muted">IDs &amp; Documents</span></span><span class="preview-badge warn">Expires in 20d</span></div>
+    </div>
+  </section>
 
+  <!-- Authentication page (separate screen) -->
+  <section id="authPageScreen" class="auth-page" hidden>
   <div class="auth-panel">
     <!-- Account (synced, zero-knowledge backend) -->
     <div id="accountPanel">
+      <button id="backToHomeBtn" class="link-btn back-btn" type="button">← Back to home</button>
+      <div class="login-brand">
+        <div class="vault-ring" aria-hidden="true"><span class="vault-ring-core">C</span></div>
+        <div>
+          <p class="login-word">Clavis</p>
+          <p class="login-tag">One key. Your whole life, safely inside.</p>
+        </div>
+      </div>
+      <div id="deviceUnlockWrap" hidden>
+        <button id="deviceUnlockBtn" class="btn btn-primary btn-block" type="button">Unlock this device</button>
+        <p class="muted center-text">Saved session found on this device.</p>
+        <button id="forgetDeviceBtn" class="link-btn" type="button">Forget this device</button>
+      </div>
       <div class="acct-toggle">
         <button id="acctModeLogin" type="button" class="mini-btn">Log in</button>
         <button id="acctModeRegister" type="button" class="mini-btn">Create account</button>
@@ -40,13 +69,14 @@
         <div class="field"><label for="acctEmail">Email</label><input id="acctEmail" type="email" required autocomplete="email" placeholder="you@example.com"></div>
         <div class="field"><label for="acctPassword">Master password</label><input id="acctPassword" type="password" required autocomplete="current-password" placeholder="Long passphrase — at least 10 characters"></div>
         <div class="field" id="acctConfirmWrap" hidden><label for="acctPassword2">Repeat master password</label><input id="acctPassword2" type="password" autocomplete="new-password"></div>
+        <label class="check-row remember-row"><input type="checkbox" id="acctRemember" checked> Remember this device</label>
         <p id="acctError" class="error-text" role="alert"></p>
         <button class="btn btn-primary btn-block" id="acctSubmit" type="submit">Log in &amp; unlock vault</button>
       </form>
       <p class="fine-print">Keep your master password safe (password manager / written copy offline). Nobody — not even the server — can reset it for you. Once logged in, use Settings → Export for an encrypted backup.</p>
     </div>
-
   </div>
+  </section>
 </div>
 
 <!-- ============ APP ============ -->
@@ -226,6 +256,7 @@
               <div class="list-row"><span>Auto-lock<br><span class="list-row-sub">Vault locks after 5 minutes of inactivity.</span></span></div>
               <div class="list-row"><span>Sync<br><span class="list-row-sub">Encrypted vault syncs across your devices on login.</span></span></div>
             </div>
+            <button class="btn btn-ghost btn-block" id="forgetDeviceBtnSettings" type="button">Forget this device</button>
           </div>
           <div class="panel">
             <h3>Your data</h3>
@@ -260,14 +291,16 @@
     <div class="form-grid">
       <div class="field"><label for="fTitle">Title *</label><input id="fTitle" required placeholder="e.g. Gmail, HDFC Bank, Home Wi-Fi"></div>
       <div class="field"><label for="fCategory">Category</label><select id="fCategory"></select></div>
-      <div class="field"><label for="fUsername">Username / Account</label><input id="fUsername" placeholder="email, account no., member ID…"></div>
-      <div class="field"><label for="fSecret">Password / Secret</label>
+      <div class="field"><label for="fUsername" id="fUsernameLabel">Username / Account</label><input id="fUsername" placeholder="email, account no., member ID…"></div>
+      <div class="field"><label for="fSecret" id="fSecretLabel">Password / Secret</label>
         <div class="inline-btn"><input id="fSecret" type="text" placeholder="Password, PIN, card number…"><button type="button" class="btn btn-ghost" id="fGenBtn">Generate</button></div>
       </div>
       <div class="field"><label for="fExpiry">Expiry date (optional)</label><input id="fExpiry" type="date"></div>
-      <div class="field span2"><label for="fNote">Notes / Website</label><textarea id="fNote" rows="2" placeholder="Website, recovery hint, anything important…"></textarea></div>
-      <div class="field span2"><label for="fTags">Tags (comma separated)</label><input id="fTags" placeholder="bank, important, office"></div>
+      <div class="field"><label for="fNote">Notes / Website</label><textarea id="fNote" rows="2" placeholder="Website, recovery hint, anything important…"></textarea></div>
+      <div class="field"><label for="fTags">Tags (comma separated)</label><input id="fTags" placeholder="bank, important, office"></div>
+      <div class="field"><span class="muted" style="font-size:13px;font-weight:600">Category fields appear below</span></div>
     </div>
+    <div id="fExtraFields" class="form-grid"></div>
     <div class="check-row">
       <label><input type="checkbox" id="fFav"> Favourite</label>
       <label><input type="checkbox" id="fShared"> Shared with family</label>

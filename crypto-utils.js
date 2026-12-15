@@ -111,10 +111,28 @@
     return JSON.parse(await decryptTextWithKey(await aesKey(masterBits), blob));
   }
 
+  async function generateDeviceKey() {
+    needSubtle();
+    // Non-extractable: can encrypt/decrypt in-page but key bytes never leave
+    // the browser. Stored as a CryptoKey object in IndexedDB for reload unlock.
+    return subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  }
+  async function wrapRawWithKey(key, rawToWrap) {
+    needSubtle();
+    const iv = randomBytes(12);
+    const ct = await subtle.encrypt({ name: 'AES-GCM', iv }, key, rawToWrap);
+    return { iv: b64e(iv), ct: b64e(new Uint8Array(ct)) };
+  }
+  async function unwrapRawWithKey(key, blob) {
+    needSubtle();
+    return new Uint8Array(await subtle.decrypt({ name: 'AES-GCM', iv: b64d(blob.iv) }, key, b64d(blob.ct)));
+  }
+
   const api = {
     DEFAULT_ITERATIONS, b64e, b64d, randomBytes, deriveMasterBits, authVerifier,
     encryptJSONWithRawKey, decryptJSONWithRawKey, wrapRawKey, unwrapRawKey,
     generateIdentity, wrapPrivateKey, unwrapPrivateKey, wrapVaultKeyFor, unwrapVaultKeyFrom,
+    generateDeviceKey, wrapRawWithKey, unwrapRawWithKey, encryptTextWithKey, decryptTextWithKey,
     available: !!subtle,
   };
   global.ClavisCrypto = api;

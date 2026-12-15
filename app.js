@@ -5,6 +5,31 @@
 'use strict';
 
 const CATEGORIES = ['Passwords', 'Bank & Money', 'IDs & Documents', 'Cards', 'Social', 'Work', 'Family & Home', 'Notes', 'Subscriptions', 'Health', 'Emergency'];
+/* Category-aware form: core fields stay, labels + extra fields adapt. */
+const USERNAME_LABELS = {
+  'Passwords': 'Email / username', 'Bank & Money': 'Account number', 'IDs & Documents': 'Document number',
+  'Cards': 'Card number', 'Social': 'Email / username', 'Work': 'Employee ID / username',
+  'Family & Home': 'Account / member name', 'Notes': 'Linked account (optional)',
+  'Subscriptions': 'Account email', 'Health': 'Policy number', 'Emergency': 'Phone number',
+};
+const SECRET_LABELS = {
+  'Passwords': 'Password', 'Bank & Money': 'ATM / UPI PIN (optional)', 'IDs & Documents': 'Secret PIN / code (optional)',
+  'Cards': 'Card PIN', 'Social': 'Password', 'Work': 'Password', 'Family & Home': 'Password / Wi-Fi key',
+  'Notes': 'Secret / hidden text', 'Subscriptions': 'Password', 'Health': 'Member PIN / secret (optional)', 'Emergency': 'Secret code (optional)',
+};
+const CATEGORY_FIELDS = {
+  'Passwords': [{ k: 'url', label: 'Website / URL' }, { k: 'recovery', label: 'Recovery email / phone' }],
+  'Bank & Money': [{ k: 'bankName', label: 'Bank name' }, { k: 'holder', label: 'Account holder name' }, { k: 'ifsc', label: 'IFSC' }, { k: 'upi', label: 'UPI ID' }],
+  'IDs & Documents': [{ k: 'holder', label: 'Name on document' }, { k: 'issuedOn', label: 'Issued on', type: 'date' }, { k: 'authority', label: 'Issuing authority' }],
+  'Cards': [{ k: 'holder', label: 'Cardholder name' }, { k: 'brand', label: 'Brand (Visa/Mastercard/…)' }],
+  'Social': [{ k: 'url', label: 'Profile URL' }, { k: 'recovery', label: 'Recovery email / phone' }],
+  'Work': [{ k: 'company', label: 'Company' }, { k: 'url', label: 'Login URL' }],
+  'Family & Home': [{ k: 'address', label: 'Address' }, { k: 'contact', label: 'Contact person / phone' }],
+  'Notes': [],
+  'Subscriptions': [{ k: 'plan', label: 'Plan' }, { k: 'amount', label: 'Amount' }, { k: 'nextBilling', label: 'Next billing date', type: 'date' }],
+  'Health': [{ k: 'insurer', label: 'Insurance company' }, { k: 'nominee', label: 'Nominee' }],
+  'Emergency': [{ k: 'contactName', label: 'Contact name' }, { k: 'relation', label: 'Relation' }],
+};
 const $ = (id) => document.getElementById(id);
 
 let data = null;          // { items, contacts, settings }
@@ -22,6 +47,8 @@ let lastHeartbeatAt = 0;
 let incomingShares = [];
 let serverCapsules = [];
 let legacyServer = null;
+let extraValues = {};
+let extraLabels = {};
 
 /* ---------- storage ---------- */
 function saveData() {
@@ -114,6 +141,18 @@ function emptyData() {
 function showAuth() {
   $('appScreen').hidden = true;
   $('authScreen').hidden = false;
+  $('landingScreen').hidden = false;
+  $('authPageScreen').hidden = true;
+  const wrap = $('deviceUnlockWrap');
+  if (wrap) wrap.hidden = !savedRemembered();
+}
+function showAuthPage(mode) {
+  $('landingScreen').hidden = true;
+  $('authPageScreen').hidden = false;
+  if (mode) setAcctMode(mode);
+  const wrap = $('deviceUnlockWrap');
+  if (wrap) wrap.hidden = !savedRemembered();
+  setTimeout(() => $(acctMode === 'register' ? 'acctName' : 'acctEmail')?.focus(), 60);
 }
 function showApp() {
   $('authScreen').hidden = true;
@@ -197,6 +236,7 @@ function itemCard(item) {
     </div>
     <div class="badge-row">${badges}</div>
     ${secretHtml}
+    ${extraHtml(item)}
     ${item.note ? `<p class="item-note">${esc(item.note)}</p>` : ''}
     <div class="item-actions">
       <button type="button" class="mini-btn" data-action="edit" data-id="${item.id}">Edit</button>
@@ -208,7 +248,7 @@ function filteredItems() {
   const q = query.trim().toLowerCase();
   return data.items
     .filter((i) => currentCategory === 'All' || i.category === currentCategory)
-    .filter((i) => !q || [i.title, i.username, i.category, i.note, i.tags].join(' ').toLowerCase().includes(q))
+    .filter((i) => !q || [i.title, i.username, i.category, i.note, i.tags, (i.extra || []).map((e) => e.label + ' ' + e.value).join(' ')].join(' ').toLowerCase().includes(q))
     .sort((a, b) => new Date(b.lastUsedAt || b.createdAt) - new Date(a.lastUsedAt || a.createdAt));
 }
 function renderItems() {
@@ -279,6 +319,30 @@ function handleAction(e) {
   }
 }
 
+function extraText(item) { return (item.extra || []).map((e) => ` · ${esc(e.label)}: ${esc(e.value)}`).join(''); }
+function extraHtml(item) { return (item.extra || []).map((e) => `<div class="item-note"><strong>${esc(e.label)}:</strong> ${esc(e.value)}</div>`).join(''); }
+function collectExtraValues() {
+  document.querySelectorAll('[data-extra-key]').forEach((inp) => {
+    extraValues[inp.dataset.extraKey] = inp.value;
+    extraLabels[inp.dataset.extraKey] = inp.dataset.extraLabel || inp.dataset.extraKey;
+  });
+}
+function renderExtraFields() {
+  const cat = $('fCategory').value;
+  $('fUsernameLabel').textContent = USERNAME_LABELS[cat] || 'Username / Account';
+  $('fSecretLabel').textContent = SECRET_LABELS[cat] || 'Password / Secret';
+  const fields = [...(CATEGORY_FIELDS[cat] || [])];
+  const schemaKeys = new Set(fields.map((f) => f.k));
+  Object.keys(extraValues).forEach((k) => { if (!schemaKeys.has(k) && extraValues[k]) fields.push({ k, label: extraLabels[k] || k }); });
+  $('fExtraFields').innerHTML = fields.map((f) => `<div class="field"><label for="fx-${esc(f.k)}">${esc(f.label)}</label><input id="fx-${esc(f.k)}" data-extra-key="${esc(f.k)}" data-extra-label="${esc(f.label)}" type="${f.type === 'date' ? 'date' : 'text'}" value="${esc(extraValues[f.k] || '')}"></div>`).join('');
+}
+function collectExtras() {
+  collectExtraValues();
+  return Object.entries(extraValues)
+    .filter(([, v]) => String(v).trim())
+    .map(([k, value]) => ({ k, label: extraLabels[k] || k, value: String(value).trim() }));
+}
+
 /* ---------- modal ---------- */
 function openModal(item = null, preset = {}) {
   $('itemForm').reset();
@@ -286,6 +350,9 @@ function openModal(item = null, preset = {}) {
   $('modalTitle').textContent = item ? 'Edit vault item' : 'Add to vault';
   $('fTitle').value = item?.title || preset.title || '';
   $('fCategory').value = item?.category || preset.category || 'Passwords';
+  extraValues = {}; extraLabels = {};
+  (item?.extra || []).forEach((e) => { extraValues[e.k] = e.value || ''; extraLabels[e.k] = e.label || e.k; });
+  renderExtraFields();
   $('fUsername').value = item?.username || '';
   $('fSecret').value = item?.secret || preset.secret || '';
   $('fNote').value = item?.note || '';
@@ -337,6 +404,7 @@ function bindEvents() {
   $('cancelBtn').addEventListener('click', closeModal);
   $('itemModal').addEventListener('click', (e) => { if (e.target === $('itemModal')) closeModal(); });
   $('fGenBtn').addEventListener('click', () => { $('fSecret').value = generatePassword(16, true, true, true, true); toast('Strong password generated'); });
+  $('fCategory').addEventListener('change', () => { collectExtraValues(); renderExtraFields(); });
   $('itemForm').addEventListener('submit', (e) => {
     e.preventDefault();
     const id = $('fId').value;
@@ -350,6 +418,7 @@ function bindEvents() {
       note: $('fNote').value.trim(),
       expiry: $('fExpiry').value,
       tags: $('fTags').value.trim(),
+      extra: collectExtras(),
       fav: $('fFav').checked,
       shared: $('fShared').checked,
       createdAt: existing?.createdAt || new Date().toISOString(),
@@ -425,6 +494,24 @@ function bindEvents() {
   $('acctModeLogin').addEventListener('click', () => setAcctMode('login'));
   $('acctModeRegister').addEventListener('click', () => setAcctMode('register'));
   $('accountForm').addEventListener('submit', accountAuth);
+  $('landingLoginBtn')?.addEventListener('click', () => showAuthPage('login'));
+  $('landingRegisterBtn')?.addEventListener('click', () => showAuthPage('register'));
+  $('backToHomeBtn')?.addEventListener('click', () => {
+    $('authPageScreen').hidden = true;
+    $('landingScreen').hidden = false;
+  });
+  $('deviceUnlockBtn')?.addEventListener('click', async () => {
+    if (await tryRestoreRemembered()) { showApp(); toast('Device unlocked'); }
+    else { $('acctError').textContent = 'Saved session expired — sign in with your master password.'; showAuth(); }
+  });
+  const forgetDevice = async () => {
+    await clearRemembered();
+    $('deviceUnlockWrap').hidden = true;
+    if (!$('appScreen').hidden) lockVault();
+    toast('This device has been forgotten');
+  };
+  $('forgetDeviceBtn')?.addEventListener('click', forgetDevice);
+  $('forgetDeviceBtnSettings')?.addEventListener('click', forgetDevice);
   $('addBtnFab')?.addEventListener('click', () => openModal());
   $('contactsList').addEventListener('click', (e) => {
     const b = e.target.closest('[data-share-contact]');
@@ -444,6 +531,83 @@ function bindEvents() {
   document.addEventListener('pointerdown', () => { if (!$('appScreen').hidden) resetAutoLock(); });
 }
 /* ---------- account (zero-knowledge backend) ---------- */
+/* ---------- remember this device (reload persistence) ----------
+   Opt-in via the login checkbox. A non-extractable device key lives in
+   IndexedDB; it wraps the vault key + identity private key. The master
+   password is never stored. Auto-lock still applies in-page; after a
+   reload/lock the user taps "Unlock this device" (or it auto-restores
+   once on page load). "Forget this device" wipes all of it. */
+const REMEMBER_KEY = 'clavis_remember_v1';
+function savedRemembered() { try { return JSON.parse(localStorage.getItem(REMEMBER_KEY)); } catch { return null; } }
+function idbOpen() {
+  return new Promise((resolve, reject) => {
+    const r = indexedDB.open('clavis-device', 1);
+    r.onupgradeneeded = () => { r.result.createObjectStore('keys'); };
+    r.onsuccess = () => resolve(r.result);
+    r.onerror = () => reject(r.error);
+  });
+}
+async function idbGet(key) {
+  const db = await idbOpen();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction('keys').objectStore('keys').get(key);
+    tx.onsuccess = () => resolve(tx.result);
+    tx.onerror = () => reject(tx.error);
+  });
+}
+async function idbSet(key, value) {
+  const db = await idbOpen();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction('keys', 'readwrite').objectStore('keys').put(value, key);
+    tx.onsuccess = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+async function idbDelete(key) {
+  const db = await idbOpen();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction('keys', 'readwrite').objectStore('keys').delete(key);
+    tx.onsuccess = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+async function clearRemembered() {
+  localStorage.removeItem(REMEMBER_KEY);
+  try { await idbDelete('deviceKey'); await idbDelete('wrapped'); } catch { /* already gone */ }
+}
+async function setupRememberDevice() {
+  if (!$('acctRemember')?.checked) { await clearRemembered(); return; }
+  let key = await idbGet('deviceKey');
+  if (!key) { key = await TC.generateDeviceKey(); await idbSet('deviceKey', key); }
+  const wrappedVault = await TC.wrapRawWithKey(key, account.vaultKeyRaw);
+  const wrappedPriv = await TC.encryptTextWithKey(key, JSON.stringify(account.privateJwk));
+  await idbSet('wrapped', { vault: wrappedVault, priv: wrappedPriv });
+  localStorage.setItem(REMEMBER_KEY, JSON.stringify({
+    email: account.email, name: account.name, token: account.token, publicKeyJwk: account.publicKeyJwk,
+  }));
+}
+async function tryRestoreRemembered() {
+  const saved = savedRemembered();
+  if (!saved?.token || !TC?.available) return false;
+  try {
+    const key = await idbGet('deviceKey');
+    const wrapped = await idbGet('wrapped');
+    if (!key || !wrapped?.vault || !wrapped?.priv) throw new Error('no device key');
+    const vaultKeyRaw = await TC.unwrapRawWithKey(key, wrapped.vault);
+    const privateJwk = JSON.parse(await TC.decryptTextWithKey(key, wrapped.priv));
+    account = { token: saved.token, email: saved.email, name: saved.name || saved.email, vaultKeyRaw, privateJwk, publicKeyJwk: saved.publicKeyJwk };
+    displayName = account.name;
+    const vault = await apiFetch('/api/vault');
+    data = vault.blob ? await TC.decryptJSONWithRawKey(vaultKeyRaw, vault.blob) : emptyData();
+    if (!data.settings) data.settings = emptyData().settings;
+    return true;
+  } catch {
+    account = null;
+    await clearRemembered();
+    return false;
+  }
+}
+
 function setAcctMode(m) {
   acctMode = m;
   const reg = m === 'register';
@@ -483,6 +647,7 @@ async function accountAuth(e) {
       displayName = name;
       data = emptyData();
       await persistAccountVault();
+      await setupRememberDevice().catch(() => {});
       toast('Account created — vault encrypted on this device & synced');
     } else {
       const pre = await apiFetch('/api/auth/prelogin', { method: 'POST', body: { email } });
@@ -496,6 +661,7 @@ async function accountAuth(e) {
       const vault = await apiFetch('/api/vault');
       if (vault.blob) data = await TC.decryptJSONWithRawKey(vaultKeyRaw, vault.blob);
       else { data = emptyData(); await persistAccountVault(); }
+      await setupRememberDevice().catch(() => {});
       toast('Vault unlocked — decrypted on this device only');
     }
     $('acctPassword').value = ''; $('acctPassword2').value = '';
@@ -551,7 +717,7 @@ async function openSharedVault(shareId) {
     const vault = await apiFetch(`/api/family/shared-vault?ownerEmail=${encodeURIComponent(s.owner.email)}`);
     const sharedData = await TC.decryptJSONWithRawKey(key, vault.blob);
     const items = (sharedData.items || []).filter((i) => i.shared);
-    $('sharedVaultPreview').innerHTML = `<div class="preview-box"><h4>${esc(s.owner.name || s.owner.email)} — shared items (${items.length})</h4>${items.map((i) => `<div style="margin-bottom:8px"><strong>${esc(i.title)}</strong> · ${esc(i.category)}${i.username ? ` · ${esc(i.username)}` : ''}${i.secret ? ` · <span class="mono-input">${esc(i.secret)}</span>` : ''}${i.note ? `<div class="muted">${esc(i.note)}</div>` : ''}</div>`).join('') || '<p class="muted">No items marked “Shared with family”.</p>'}</div>`;
+    $('sharedVaultPreview').innerHTML = `<div class="preview-box"><h4>${esc(s.owner.name || s.owner.email)} — shared items (${items.length})</h4>${items.map((i) => `<div style="margin-bottom:8px"><strong>${esc(i.title)}</strong> · ${esc(i.category)}${i.username ? ` · ${esc(i.username)}` : ''}${i.secret ? ` · <span class="mono-input">${esc(i.secret)}</span>` : ''}${extraText(i)}${i.note ? `<div class="muted">${esc(i.note)}</div>` : ''}</div>`).join('') || '<p class="muted">No items marked “Shared with family”.</p>'}</div>`;
   } catch (e) { toast(e.message); }
 }
 
@@ -606,7 +772,7 @@ async function claimLegacy() {
     const vault = await apiFetch(`/api/legacy/vault?ownerEmail=${encodeURIComponent(ownerEmail)}`);
     const ownerData = await TC.decryptJSONWithRawKey(key, vault.blob);
     const items = ownerData.items || [];
-    $('legacyPreview').innerHTML = `<div class="preview-box"><h4>Emergency vault access granted (${items.length} items)</h4>${j.message ? `<p style="margin-bottom:10px">${esc(j.message)}</p>` : ''}${items.map((i) => `<div style="margin-bottom:8px"><strong>${esc(i.title)}</strong> · ${esc(i.category)}${i.username ? ` · ${esc(i.username)}` : ''}${i.secret ? ` · <span class="mono-input">${esc(i.secret)}</span>` : ''}${i.note ? `<div class="muted">${esc(i.note)}</div>` : ''}</div>`).join('')}</div>`;
+    $('legacyPreview').innerHTML = `<div class="preview-box"><h4>Emergency vault access granted (${items.length} items)</h4>${j.message ? `<p style="margin-bottom:10px">${esc(j.message)}</p>` : ''}${items.map((i) => `<div style="margin-bottom:8px"><strong>${esc(i.title)}</strong> · ${esc(i.category)}${i.username ? ` · ${esc(i.username)}` : ''}${i.secret ? ` · <span class="mono-input">${esc(i.secret)}</span>` : ''}${extraText(i)}${i.note ? `<div class="muted">${esc(i.note)}</div>` : ''}</div>`).join('')}</div>`;
     toast('Emergency access granted — server deadline had passed');
   } catch (e) { toast(e.message); }
 }
@@ -651,4 +817,6 @@ async function openServerCapsule(id) {
   $('fCategory').innerHTML = CATEGORIES.map((c) => `<option>${esc(c)}</option>`).join('');
   bindEvents();
   showAuth();
+  // Reload persistence: silently restore a remembered device session once.
+  tryRestoreRemembered().then((ok) => { if (ok) showApp(); });
 })();
