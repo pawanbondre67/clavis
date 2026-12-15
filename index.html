@@ -16,19 +16,37 @@
 <div id="authScreen" class="auth-screen">
   <!-- Landing / home screen -->
   <section id="landingScreen" class="landing-screen">
+    <div class="orb orb-a" aria-hidden="true"></div>
+    <div class="orb orb-b" aria-hidden="true"></div>
+    <div class="orb orb-ring" aria-hidden="true"></div>
     <div class="landing-brand">
       <div class="vault-ring" aria-hidden="true"><span class="vault-ring-core">C</span></div>
       <p class="landing-wordmark">Clavis</p>
       <h1>One key.<br>Your whole life,<br>safely inside.</h1>
       <p class="landing-sub">Passwords, IDs, bank details, family sharing, legacy access and time capsules — behind one gateway.</p>
-      <ul class="landing-points">
-        <li><strong>Vault</strong> — every password &amp; document</li>
-        <li><strong>Family</strong> — share only what you choose</li>
-        <li><strong>Capsule &amp; Legacy</strong> — for tomorrow, and for trust</li>
-      </ul>
       <div class="landing-cta">
         <button id="landingLoginBtn" class="btn btn-primary" type="button">Log in</button>
         <button id="landingRegisterBtn" class="btn btn-ghost" type="button">Create account</button>
+      </div>
+      <div class="home-features">
+        <article class="home-feature">
+          <span class="avatar">V</span>
+          <h3>Vault</h3>
+          <p>Passwords, cards, IDs and documents — encrypted on your device, synced privately.</p>
+        </article>
+        <article class="home-feature">
+          <span class="avatar">F</span>
+          <h3>Family</h3>
+          <p>Share only the items you choose with trusted people. Read-only, instantly revocable.</p>
+        </article>
+        <article class="home-feature">
+          <span class="avatar">C</span>
+          <h3>Capsule &amp; Legacy</h3>
+          <p>Sealed future messages, plus a trusted hand-over if you ever go inactive.</p>
+        </article>
+      </div>
+      <div class="home-trust" aria-label="Security highlights">
+        <span>AES-256 encrypted</span><span>Zero-knowledge server</span><span>Auto-lock in 5 minutes</span>
       </div>
     </div>
   </section>

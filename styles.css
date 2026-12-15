@@ -38,13 +38,12 @@ input::placeholder{color:var(--faint)}
 
 /* ---- Auth / gateway ---- */
 .auth-screen{min-height:100dvh;background:radial-gradient(900px 520px at 50% 0%,#1d3a2a 0%,var(--bg) 62%)}
-.landing-screen{display:grid;grid-template-columns:minmax(0,1fr);min-height:100dvh;place-items:center}
-.landing-brand{padding:56px 24px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;width:100%;max-width:680px}
+.landing-screen{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);min-height:100dvh;place-items:center}
+.landing-screen::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:56px 56px;-webkit-mask-image:radial-gradient(ellipse 70% 60% at 50% 40%,#000 30%,transparent 75%);mask-image:radial-gradient(ellipse 70% 60% at 50% 40%,#000 30%,transparent 75%);pointer-events:none}
+.landing-brand{position:relative;z-index:1;padding:56px 24px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;width:100%;max-width:940px}
 .landing-wordmark{font-size:15px;letter-spacing:.35em;text-transform:uppercase;color:var(--accent);font-weight:800;margin:22px 0 10px}
 .landing-brand h1{font-size:52px;line-height:1.02;letter-spacing:-.03em;font-weight:800}
 .landing-sub{color:var(--muted);max-width:44ch;margin-top:16px;font-size:16px}
-.landing-points{list-style:none;padding:0;margin:28px 0 0;display:flex;flex-direction:column;gap:8px;color:var(--muted);font-size:15px;text-align:left}
-.landing-points strong{color:var(--text)}
 .landing-cta{display:flex;gap:12px;margin-top:32px;flex-wrap:wrap;justify-content:center}
 .auth-page{min-height:100dvh;display:grid;place-items:center;padding:24px}
 .back-btn{margin:0 0 14px;padding:0}
@@ -260,4 +259,29 @@ input::placeholder{color:var(--faint)}
   .landing-screen{grid-template-columns:minmax(0,1fr)}
   .landing-brand{padding:40px 24px 8px}
   .landing-brand h1{font-size:38px}
+}
+
+/* ---- Home page atmosphere: glow orbs, floating ring, feature cards ---- */
+@keyframes clavisOrbFloat{from{transform:translate(0,0) scale(1)}to{transform:translate(30px,-24px) scale(1.08)}}
+@keyframes clavisRingSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.orb{position:absolute;border-radius:50%;pointer-events:none;z-index:0}
+.orb-a{width:460px;height:460px;top:-160px;left:-120px;background:radial-gradient(circle,rgba(62,207,151,.32),transparent 68%);filter:blur(10px);animation:clavisOrbFloat 11s ease-in-out infinite alternate}
+.orb-b{width:420px;height:420px;bottom:-170px;right:-110px;background:radial-gradient(circle,rgba(45,140,255,.26),transparent 68%);filter:blur(12px);animation:clavisOrbFloat 13s ease-in-out infinite alternate-reverse}
+.orb-ring{width:300px;height:300px;top:8%;right:6%;border:1.5px solid rgba(62,207,151,.22);animation:clavisRingSpin 46s linear infinite}
+.orb-ring::after{content:"";position:absolute;inset:26px;border-radius:50%;border:1px dashed rgba(255,255,255,.14)}
+.home-features{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:38px;width:100%;text-align:left}
+.home-feature{background:rgba(255,255,255,.045);border:1px solid var(--line);border-radius:18px;padding:20px;backdrop-filter:blur(6px);transition:transform .25s ease,border-color .25s ease}
+.home-feature:hover{transform:translateY(-3px);border-color:#355243}
+.home-feature .avatar{margin-bottom:14px}
+.home-feature h3{font-size:16px;margin-bottom:6px}
+.home-feature p{color:var(--muted);font-size:13.5px;line-height:1.55}
+.home-trust{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+.home-trust span{font-size:12px;font-weight:700;color:var(--muted);background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:999px;padding:6px 13px}
+.landing-brand>*:nth-child(7){animation-delay:.56s}
+@media (max-width:950px){
+  .home-features{grid-template-columns:minmax(0,1fr)}
+  .home-feature{padding:16px}
+  .orb-ring{display:none}
+  .orb-a{width:320px;height:320px}
+  .orb-b{width:300px;height:300px}
 }
