@@ -624,7 +624,7 @@ function setAcctMode(m) {
   const reg = m === 'register';
   $('acctNameWrap').hidden = !reg;
   $('acctConfirmWrap').hidden = !reg;
-  $('acctHeading').textContent = reg ? 'Create your account' : 'Log in to your vault';
+  $('acctHeading').textContent = reg ? 'Create account' : 'Log in';
   $('acctSubmit').innerHTML = reg ? '<i class="ph ph-user-plus"></i> Create account & vault' : '<i class="ph ph-lock"></i> Log in & unlock vault';
   $('acctPassword').autocomplete = reg ? 'new-password' : 'current-password';
   $('acctError').textContent = '';
