@@ -44,7 +44,6 @@ input::placeholder{color:var(--faint)}
 .auth-sub{color:var(--muted);max-width:44ch;margin-top:16px;font-size:16px}
 .auth-points{list-style:none;padding:0;margin:28px 0 0;display:flex;flex-direction:column;gap:8px;color:var(--muted);font-size:15px}
 .auth-points strong{color:var(--text)}
-.auth-note{margin-top:28px;color:var(--warn);font-size:13px;border:1px solid #4a3a1c;background:#221a0d;border-radius:var(--radius-sm);padding:12px 14px;max-width:46ch}
 .vault-ring{width:92px;height:92px;border-radius:50%;border:10px solid var(--accent);display:grid;place-items:center;position:relative;background:var(--surface)}
 .vault-ring::before,.vault-ring::after{content:"";position:absolute;background:var(--line);border-radius:4px}
 .vault-ring::before{width:8px;height:100%;left:50%;transform:translateX(-50%)}
