@@ -163,7 +163,7 @@ function showAuthPage(mode) {
   if (mode) setAcctMode(mode);
   const wrap = $('deviceUnlockWrap');
   if (wrap) wrap.hidden = !savedRemembered();
-  setTimeout(() => $(acctMode === 'register' ? 'acctName' : 'acctEmail')?.focus(), 60);
+  // No auto-focus: don't pop the mobile keyboard on first open.
 }
 function showApp() {
   $('authScreen').hidden = true;
@@ -178,6 +178,8 @@ function showApp() {
   refreshServerFeatures();
 }
 function lockVault() {
+  // Explicit lock must survive a same-tab refresh: block auto-restore on reload.
+  try { sessionStorage.setItem('clavis_explicit_lock', '1'); } catch { /* private mode */ }
   if (account && data) persistAccountVault().catch(() => {});
   data = null; account = null;
   shownSecrets.clear(); incomingShares = []; serverCapsules = []; legacyServer = null;
@@ -608,6 +610,7 @@ async function tryRestoreRemembered() {
     const vault = await apiFetch('/api/vault');
     data = vault.blob ? await TC.decryptJSONWithRawKey(vaultKeyRaw, vault.blob) : emptyData();
     if (!data.settings) data.settings = emptyData().settings;
+    try { sessionStorage.removeItem('clavis_explicit_lock'); } catch { /* ignore */ }
     return true;
   } catch {
     account = null;
@@ -672,6 +675,7 @@ async function accountAuth(e) {
       toast('Vault unlocked — decrypted on this device only');
     }
     $('acctPassword').value = ''; $('acctPassword2').value = '';
+    try { sessionStorage.removeItem('clavis_explicit_lock'); } catch { /* ignore */ }
     showApp();
     heartbeatLegacy(true).catch(() => {});
   } catch (ex) {
@@ -824,6 +828,9 @@ async function openServerCapsule(id) {
   $('fCategory').innerHTML = CATEGORIES.map((c) => `<option>${esc(c)}</option>`).join('');
   bindEvents();
   showAuth();
-  // Reload persistence: silently restore a remembered device session once.
-  tryRestoreRemembered().then((ok) => { if (ok) showApp(); });
+  // Reload persistence: silently restore a remembered device session once —
+  // unless the user explicitly locked the vault in this tab session.
+  let explicitlyLocked = false;
+  try { explicitlyLocked = sessionStorage.getItem('clavis_explicit_lock') === '1'; } catch { /* ignore */ }
+  if (!explicitlyLocked) tryRestoreRemembered().then((ok) => { if (ok) showApp(); });
 })();
