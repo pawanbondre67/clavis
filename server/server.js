@@ -317,7 +317,7 @@ async function api(req, res, url) {
 }
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.md': 'text/markdown; charset=utf-8', '.json': 'application/json' };
-const STATIC_OK = new Set(['/index.html', '/styles.css', '/app.js', '/crypto-utils.js', '/README.md', '/style-previews.html']);
+const STATIC_OK = new Set(['/index.html', '/styles.css', '/app.js', '/crypto-utils.js', '/README.md']);
 function serveStatic(req, res, url) {
   const file = url.pathname === '/' ? '/index.html' : url.pathname;
   if (!STATIC_OK.has(file)) { res.writeHead(404); return res.end('Not found'); }

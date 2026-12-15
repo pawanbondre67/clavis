@@ -24,18 +24,12 @@
       <li><strong>Family</strong> — share only what you choose</li>
       <li><strong>Capsule &amp; Legacy</strong> — for tomorrow, and for trust</li>
     </ul>
-    <p class="auth-note">Account mode is end-to-end encrypted and syncs only as ciphertext. Local demo PIN mode stays on this device only — use Account mode for real secrets.</p>
+    <p class="auth-note">End-to-end encrypted. The server stores only ciphertext — your master password never leaves this device.</p>
   </div>
 
   <div class="auth-panel">
     <!-- Account (synced, zero-knowledge backend) -->
     <div id="accountPanel">
-      <div class="auth-tabs">
-        <button id="tabAccount" class="auth-tab is-active" type="button">Account · synced</button>
-        <button id="tabLocal" class="auth-tab" type="button">Local demo PIN</button>
-      </div>
-      <p id="serverStatus" class="server-status">Checking backend…</p>
-      <p id="secureWarning" class="auth-note" hidden>Strong encryption is blocked on this address — browsers only allow it on HTTPS or localhost. Open <strong>https://192.168.0.4:8123</strong> (accept the certificate warning) or <strong>http://localhost:8123</strong> on this Mac, or use the Local demo PIN.</p>
       <div class="acct-toggle">
         <button id="acctModeLogin" type="button" class="mini-btn">Log in</button>
         <button id="acctModeRegister" type="button" class="mini-btn">Create account</button>
@@ -53,53 +47,6 @@
       <p class="fine-print">Keep your master password safe (password manager / written copy offline). Nobody — not even the server — can reset it for you. Once logged in, use Settings → Export for an encrypted backup.</p>
     </div>
 
-    <!-- Local demo PIN mode -->
-    <div id="localPanel" hidden>
-    <!-- First-time setup -->
-    <div id="setupPanel" hidden>
-      <h2>Create your vault</h2>
-      <p class="panel-sub">Choose a name and a 4-digit master PIN. This PIN is your only gateway — remember it.</p>
-      <form id="setupForm" class="stack-form">
-        <div class="field">
-          <label for="setupName">Your name</label>
-          <input id="setupName" type="text" placeholder="e.g. Pawan" autocomplete="name" required>
-        </div>
-        <div class="field">
-          <label for="setupPin">Master PIN (4 digits)</label>
-          <input id="setupPin" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="new-password" required>
-        </div>
-        <div class="field">
-          <label for="setupPin2">Repeat PIN</label>
-          <input id="setupPin2" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="new-password" required>
-        </div>
-        <p id="setupError" class="error-text" role="alert"></p>
-        <button class="btn btn-primary btn-block" type="submit">Create vault &amp; load demo items</button>
-      </form>
-    </div>
-
-    <!-- Unlock -->
-    <div id="unlockPanel" hidden>
-      <h2>Welcome back, <span id="unlockName">friend</span></h2>
-      <p class="panel-sub">Enter your master PIN to open the vault.</p>
-      <div id="pinDots" class="pin-dots" aria-label="PIN entry"><span></span><span></span><span></span><span></span></div>
-      <p id="unlockError" class="error-text" role="alert"></p>
-      <div class="keypad" id="keypad">
-        <button type="button" class="pin-key" data-key="1">1</button>
-        <button type="button" class="pin-key" data-key="2">2</button>
-        <button type="button" class="pin-key" data-key="3">3</button>
-        <button type="button" class="pin-key" data-key="4">4</button>
-        <button type="button" class="pin-key" data-key="5">5</button>
-        <button type="button" class="pin-key" data-key="6">6</button>
-        <button type="button" class="pin-key" data-key="7">7</button>
-        <button type="button" class="pin-key" data-key="8">8</button>
-        <button type="button" class="pin-key" data-key="9">9</button>
-        <button type="button" class="pin-key pin-key-small" data-key="clear">Clear</button>
-        <button type="button" class="pin-key" data-key="0">0</button>
-        <button type="button" class="pin-key pin-key-small" data-key="back">Delete</button>
-      </div>
-      <button id="forgotBtn" class="link-btn" type="button">Forgot PIN? Reset vault</button>
-    </div>
-    </div><!-- /localPanel -->
   </div>
 </div>
 
@@ -208,11 +155,7 @@
         <div class="two-col">
           <div class="panel">
             <h3>Time capsules</h3>
-            <p class="muted">Items with a future unlock date stay locked until that day.</p>
-            <div id="capsuleList" class="stack-list"></div>
-            <button class="btn btn-ghost" id="addCapsuleBtn" type="button">+ Create a capsule (vault item)</button>
-            <h3 style="margin-top:22px">Server-sealed capsule</h3>
-            <p class="muted">The key is sealed on the server and released only after the unlock date — even you cannot open it early.</p>
+            <p class="muted">The capsule key is sealed on the server and released only after the unlock date — even you cannot open it early.</p>
             <form id="serverCapsuleForm" class="stack-form">
               <div class="field"><label for="srvCapTitle">Title</label><input id="srvCapTitle" type="text" required placeholder="e.g. Letter for my birthday"></div>
               <div class="field"><label for="srvCapWhen">Unlock at</label><input id="srvCapWhen" type="datetime-local" required></div>
@@ -225,17 +168,15 @@
           <div class="panel">
             <h3>Legacy access</h3>
             <p id="legacyStatus" class="legacy-status">—</p>
-            <p class="muted" id="lastActiveText"></p>
             <form id="legacyForm" class="stack-form">
-              <div class="field"><label for="legacyTrusted">Trusted person</label><input id="legacyTrusted" type="text" placeholder="Name of trusted person"></div>
-              <div class="field"><label for="legacyEmail">Their Clavis account email (server hand-over)</label><input id="legacyEmail" type="email" placeholder="trusted-person@example.com"></div>
+              <div class="field"><label for="legacyEmail">Trusted person’s Clavis account email (server hand-over)</label><input id="legacyEmail" type="email" placeholder="trusted-person@example.com"></div>
               <div class="field"><label for="legacyDays">Inactive days before handover</label>
                 <select id="legacyDays"><option value="30">30 days</option><option value="90">90 days</option><option value="180">6 months</option></select></div>
               <div class="field"><label for="legacyMsg">Message for your trusted person</label><textarea id="legacyMsg" rows="3" placeholder="Everything important is in my Clavis…"></textarea></div>
               <button class="btn btn-primary" type="submit">Save legacy settings</button>
             </form>
             <button class="btn btn-ghost btn-block" id="iamHereBtn" type="button">I’m here — reset my timer</button>
-            <p class="fine-print">With an account login, this timer runs on the server: your trusted person can only claim after the deadline passes. In Local demo PIN mode it is device-only.</p>
+            <p class="fine-print">This timer runs on the server: your trusted person can only claim access after the deadline passes, and only with their own account.</p>
             <h3 style="margin-top:20px">Are you someone’s trusted person?</h3>
             <div class="stack-form">
               <div class="field"><label for="legacyClaimEmail">Vault owner’s email</label><input id="legacyClaimEmail" type="email" placeholder="owner@example.com"></div>
@@ -279,23 +220,21 @@
         <div class="page-head"><div><h2>Settings</h2><p class="muted">Your vault, your rules.</p></div></div>
         <div class="two-col">
           <div class="panel">
-            <h3>Change master PIN</h3>
-            <form id="changePinForm" class="stack-form">
-              <div class="field"><label for="curPin">Current PIN</label><input id="curPin" type="password" inputmode="numeric" maxlength="4" required></div>
-              <div class="field"><label for="newPin">New PIN</label><input id="newPin" type="password" inputmode="numeric" maxlength="4" required></div>
-              <div class="field"><label for="confirmPin">Repeat new PIN</label><input id="confirmPin" type="password" inputmode="numeric" maxlength="4" required></div>
-              <button class="btn btn-primary" type="submit">Change PIN</button>
-            </form>
+            <h3>Account</h3>
+            <p class="muted">Signed in as <strong id="settingsName">—</strong></p>
+            <div class="stack-list">
+              <div class="list-row"><span>Master password<br><span class="list-row-sub">Never sent to the server — decryption happens only on this device.</span></span></div>
+              <div class="list-row"><span>Auto-lock<br><span class="list-row-sub">Vault locks after 5 minutes of inactivity.</span></span></div>
+              <div class="list-row"><span>Sync<br><span class="list-row-sub">Encrypted vault syncs across your devices on login.</span></span></div>
+            </div>
           </div>
           <div class="panel">
             <h3>Your data</h3>
-            <p class="muted">Signed in as <strong id="settingsName">—</strong></p>
             <div class="stack-form">
-              <button class="btn btn-ghost btn-block" id="exportBtn" type="button">Export vault (JSON)</button>
-              <div class="field"><label for="importFile">Import vault (JSON)</label><input id="importFile" type="file" accept="application/json"></div>
-              <button class="btn btn-danger btn-block" id="resetBtn" type="button">Reset vault — delete everything</button>
+              <button class="btn btn-ghost btn-block" id="exportBtn" type="button">Export encrypted backup</button>
+              <div class="field"><label for="importFile">Import encrypted backup</label><input id="importFile" type="file" accept="application/json"></div>
             </div>
-            <p class="fine-print">Export files contain readable passwords. Keep them private, or skip exporting real secrets in this prototype. Auto-lock: 5 minutes of inactivity.</p>
+            <p class="fine-print">Backups stay encrypted with your vault key — only someone with your master password can open them. Keep the file private and pair it with your password.</p>
           </div>
         </div>
       </section>
@@ -327,7 +266,6 @@
         <div class="inline-btn"><input id="fSecret" type="text" placeholder="Password, PIN, card number…"><button type="button" class="btn btn-ghost" id="fGenBtn">Generate</button></div>
       </div>
       <div class="field"><label for="fExpiry">Expiry date (optional)</label><input id="fExpiry" type="date"></div>
-      <div class="field"><label for="fUnlock">Unlock date — time capsule (optional)</label><input id="fUnlock" type="date"></div>
       <div class="field span2"><label for="fNote">Notes / Website</label><textarea id="fNote" rows="2" placeholder="Website, recovery hint, anything important…"></textarea></div>
       <div class="field span2"><label for="fTags">Tags (comma separated)</label><input id="fTags" placeholder="bank, important, office"></div>
     </div>
