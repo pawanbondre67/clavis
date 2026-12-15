@@ -24,7 +24,7 @@ Set them only in the Vercel project Environment Variables.**
 ## 2. Create the Vercel project
 
 1. vercel.com → Add New → Project → import your repo
-2. **Root Directory: `clavis`** (important — that's where `vercel.json` and `api/` live)
+2. **Root Directory: blank / repository root** (the app files, `vercel.json` and `api/` are at the repo root)
 3. Framework preset: **Other** (no build command; output is the static root)
 
 ## 3. Environment variables (Production)
@@ -83,3 +83,7 @@ Vercel site: create the account with the **same email + master password** → Se
 - Capsule open fails after secret change → old secret rotated; restore the old value
   temporarily (see note in step 3)
 - Domain pending → DNS record for `vault` hasn't propagated; `dig vault.pawann.space`
+- 404 / Vercel login redirect on the `*.vercel.app` URL → Deployment Protection is on:
+  Settings → Deployment Protection → turn **Vercel Authentication** off, or keep it on
+  with Standard Protection and use only your production domain `vault.pawann.space`
+  (production domains stay public; generated `*.vercel.app` URLs remain gated by design)
