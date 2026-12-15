@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clavis — One key. Your whole life, safely inside.</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%233ecf97'/%3E%3Ctext x='32' y='42' font-size='30' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%2305291a'%3EC%3C/text%3E%3C/svg%3E">
+<meta name="description" content="A personal web vault for passwords, IDs, cards, notes, family sharing, legacy access and time capsules — behind one master PIN.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ============ GATEWAY / LOCK SCREEN ============ -->
+<div id="authScreen" class="auth-screen">
+  <div class="auth-brand">
+    <div class="vault-ring" aria-hidden="true"><span class="vault-ring-core">C</span></div>
+    <p class="auth-wordmark">Clavis</p>
+    <h1>One key.<br>Your whole life,<br>safely inside.</h1>
+    <p class="auth-sub">Passwords, IDs, bank details, family sharing, legacy access and time capsules — behind one gateway.</p>
+    <ul class="auth-points">
+      <li><strong>Vault</strong> — every password &amp; document</li>
+      <li><strong>Family</strong> — share only what you choose</li>
+      <li><strong>Capsule &amp; Legacy</strong> — for tomorrow, and for trust</li>
+    </ul>
+    <p class="auth-note">Account mode is end-to-end encrypted and syncs only as ciphertext. Local demo PIN mode stays on this device only — use Account mode for real secrets.</p>
+  </div>
+
+  <div class="auth-panel">
+    <!-- Account (synced, zero-knowledge backend) -->
+    <div id="accountPanel">
+      <div class="auth-tabs">
+        <button id="tabAccount" class="auth-tab is-active" type="button">Account · synced</button>
+        <button id="tabLocal" class="auth-tab" type="button">Local demo PIN</button>
+      </div>
+      <p id="serverStatus" class="server-status">Checking backend…</p>
+      <p id="secureWarning" class="auth-note" hidden>Strong encryption is blocked on this address — browsers only allow it on HTTPS or localhost. Open <strong>https://192.168.0.4:8123</strong> (accept the certificate warning) or <strong>http://localhost:8123</strong> on this Mac, or use the Local demo PIN.</p>
+      <div class="acct-toggle">
+        <button id="acctModeLogin" type="button" class="mini-btn">Log in</button>
+        <button id="acctModeRegister" type="button" class="mini-btn">Create account</button>
+      </div>
+      <h2 id="acctHeading">Log in to your vault</h2>
+      <p class="panel-sub">Your master password never leaves this device. The server stores only encrypted data.</p>
+      <form id="accountForm" class="stack-form">
+        <div class="field" id="acctNameWrap" hidden><label for="acctName">Your name</label><input id="acctName" type="text" autocomplete="name" placeholder="e.g. Pawan"></div>
+        <div class="field"><label for="acctEmail">Email</label><input id="acctEmail" type="email" required autocomplete="email" placeholder="you@example.com"></div>
+        <div class="field"><label for="acctPassword">Master password</label><input id="acctPassword" type="password" required autocomplete="current-password" placeholder="Long passphrase — at least 10 characters"></div>
+        <div class="field" id="acctConfirmWrap" hidden><label for="acctPassword2">Repeat master password</label><input id="acctPassword2" type="password" autocomplete="new-password"></div>
+        <p id="acctError" class="error-text" role="alert"></p>
+        <button class="btn btn-primary btn-block" id="acctSubmit" type="submit">Log in &amp; unlock vault</button>
+      </form>
+      <p class="fine-print">Keep your master password safe (password manager / written copy offline). Nobody — not even the server — can reset it for you. Once logged in, use Settings → Export for an encrypted backup.</p>
+    </div>
+
+    <!-- Local demo PIN mode -->
+    <div id="localPanel" hidden>
+    <!-- First-time setup -->
+    <div id="setupPanel" hidden>
+      <h2>Create your vault</h2>
+      <p class="panel-sub">Choose a name and a 4-digit master PIN. This PIN is your only gateway — remember it.</p>
+      <form id="setupForm" class="stack-form">
+        <div class="field">
+          <label for="setupName">Your name</label>
+          <input id="setupName" type="text" placeholder="e.g. Pawan" autocomplete="name" required>
+        </div>
+        <div class="field">
+          <label for="setupPin">Master PIN (4 digits)</label>
+          <input id="setupPin" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="new-password" required>
+        </div>
+        <div class="field">
+          <label for="setupPin2">Repeat PIN</label>
+          <input id="setupPin2" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="new-password" required>
+        </div>
+        <p id="setupError" class="error-text" role="alert"></p>
+        <button class="btn btn-primary btn-block" type="submit">Create vault &amp; load demo items</button>
+      </form>
+    </div>
+
+    <!-- Unlock -->
+    <div id="unlockPanel" hidden>
+      <h2>Welcome back, <span id="unlockName">friend</span></h2>
+      <p class="panel-sub">Enter your master PIN to open the vault.</p>
+      <div id="pinDots" class="pin-dots" aria-label="PIN entry"><span></span><span></span><span></span><span></span></div>
+      <p id="unlockError" class="error-text" role="alert"></p>
+      <div class="keypad" id="keypad">
+        <button type="button" class="pin-key" data-key="1">1</button>
+        <button type="button" class="pin-key" data-key="2">2</button>
+        <button type="button" class="pin-key" data-key="3">3</button>
+        <button type="button" class="pin-key" data-key="4">4</button>
+        <button type="button" class="pin-key" data-key="5">5</button>
+        <button type="button" class="pin-key" data-key="6">6</button>
+        <button type="button" class="pin-key" data-key="7">7</button>
+        <button type="button" class="pin-key" data-key="8">8</button>
+        <button type="button" class="pin-key" data-key="9">9</button>
+        <button type="button" class="pin-key pin-key-small" data-key="clear">Clear</button>
+        <button type="button" class="pin-key" data-key="0">0</button>
+        <button type="button" class="pin-key pin-key-small" data-key="back">Delete</button>
+      </div>
+      <button id="forgotBtn" class="link-btn" type="button">Forgot PIN? Reset vault</button>
+    </div>
+    </div><!-- /localPanel -->
+  </div>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="appScreen" class="app-screen" hidden>
+  <header class="topbar">
+    <div class="topbar-brand"><span class="mini-ring">C</span><span>Clavis</span></div>
+    <div class="search-wrap">
+      <label class="sr-only" for="globalSearch">Search your vault</label>
+      <input id="globalSearch" type="search" placeholder="Search your life… try “bank”, “wifi”, “passport”">
+    </div>
+    <button id="addBtnTop" class="btn btn-primary" type="button">+ Add</button>
+    <button id="lockBtn" class="btn btn-ghost" type="button">Lock vault</button>
+  </header>
+
+  <div class="app-layout">
+    <aside class="sidebar">
+      <nav class="side-nav" aria-label="Vault sections">
+        <button class="nav-btn is-active" data-view="dashboard" type="button">Dashboard</button>
+        <button class="nav-btn" data-view="family" type="button">Family vault</button>
+        <button class="nav-btn" data-view="capsule" type="button">Capsule &amp; Legacy</button>
+        <button class="nav-btn" data-view="generator" type="button">Password generator</button>
+        <button class="nav-btn" data-view="settings" type="button">Settings</button>
+      </nav>
+      <p class="side-label">Categories</p>
+      <div id="categoryList" class="category-list"></div>
+      <div class="side-card">
+        <p class="side-card-title">Legacy check</p>
+        <p id="legacyMini" class="side-card-text">—</p>
+        <button id="iamHereBtnSide" class="btn btn-ghost btn-block" type="button">I’m here — reset timer</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <!-- DASHBOARD -->
+      <section id="view-dashboard" class="view">
+        <div class="page-head">
+          <div>
+            <h2 id="userGreeting">Namaste</h2>
+            <p id="vaultSubtitle" class="muted">Your vault is unlocked.</p>
+          </div>
+          <button class="btn btn-primary" id="addBtnMain" type="button">+ Add to vault</button>
+        </div>
+        <div id="mobileCategoryChips" class="mobile-chips" aria-label="Categories"></div>
+
+        <div class="stats-row">
+          <div class="stat"><span class="stat-num" id="statTotal">0</span><span class="stat-label">Total items</span></div>
+          <div class="stat"><span class="stat-num" id="statPasswords">0</span><span class="stat-label">Passwords</span></div>
+          <div class="stat stat-warn"><span class="stat-num" id="statExpiry">0</span><span class="stat-label">Expiring ≤ 30 days</span></div>
+          <div class="stat"><span class="stat-num" id="statHealth">—</span><span class="stat-label">Weak passwords</span></div>
+        </div>
+
+        <div class="panel" id="expiryPanel">
+          <div class="panel-head"><h3>Expiring soon</h3><span class="muted" id="expiryHint">Cards, IDs &amp; subscriptions that need attention</span></div>
+          <div id="expiryList" class="expiry-list"></div>
+        </div>
+
+        <div id="favSection" hidden>
+          <h3 class="section-title">Favourites</h3>
+          <div id="favGrid" class="items-grid"></div>
+        </div>
+
+        <div class="panel-head row-between">
+          <h3 class="section-title" id="sectionTitle">All items</h3>
+          <span class="muted" id="resultCount"></span>
+        </div>
+        <div id="itemsGrid" class="items-grid"></div>
+        <div id="emptyState" class="empty-state" hidden>
+          <p class="empty-title">Nothing here yet</p>
+          <p class="muted">Add your first password, ID or note — it will live safely behind your PIN.</p>
+          <button class="btn btn-primary" id="emptyAddBtn" type="button">+ Add to vault</button>
+        </div>
+      </section>
+
+      <!-- FAMILY -->
+      <section id="view-family" class="view" hidden>
+        <div class="page-head"><div><h2>Family vault</h2><p class="muted">Trusted people, and only the items you choose to share.</p></div></div>
+        <div class="two-col">
+          <div class="panel">
+            <h3>Trusted contacts</h3>
+            <div id="contactsList" class="stack-list"></div>
+            <form id="contactForm" class="stack-form">
+              <div class="field"><label for="contactName">Name</label><input id="contactName" type="text" required placeholder="e.g. Priya"></div>
+              <div class="field"><label for="contactRelation">Relation</label>
+                <select id="contactRelation"><option>Partner</option><option>Parent</option><option>Brother</option><option>Sister</option><option>Friend</option><option>Other</option></select></div>
+              <div class="field"><label for="contactPhone">Phone (optional)</label><input id="contactPhone" type="tel" placeholder="+91 …"></div>
+              <div class="field"><label for="contactEmail">Clavis account email (for vault sharing)</label><input id="contactEmail" type="email" placeholder="their-account@example.com"></div>
+              <button class="btn btn-primary" type="submit">Add contact</button>
+            </form>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Shared with family</h3><span class="chip" id="sharedCount">0 items</span></div>
+            <p class="muted">This is the preview of what family can see in an emergency. Mark any item “Shared with family” when you add or edit it.</p>
+            <div id="sharedList" class="stack-list"></div>
+            <h3 style="margin-top:20px">Shares sent to you</h3>
+            <p class="muted">Vaults other people shared with your account. Opening one is read-only and shows only items they marked “Shared with family”.</p>
+            <div id="incomingShares" class="stack-list"></div>
+            <div id="sharedVaultPreview"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CAPSULE & LEGACY -->
+      <section id="view-capsule" class="view" hidden>
+        <div class="page-head"><div><h2>Capsule &amp; Legacy</h2><p class="muted">Notes locked until a future date — and a trusted handover if you are inactive.</p></div></div>
+        <div class="two-col">
+          <div class="panel">
+            <h3>Time capsules</h3>
+            <p class="muted">Items with a future unlock date stay locked until that day.</p>
+            <div id="capsuleList" class="stack-list"></div>
+            <button class="btn btn-ghost" id="addCapsuleBtn" type="button">+ Create a capsule (vault item)</button>
+            <h3 style="margin-top:22px">Server-sealed capsule</h3>
+            <p class="muted">The key is sealed on the server and released only after the unlock date — even you cannot open it early.</p>
+            <form id="serverCapsuleForm" class="stack-form">
+              <div class="field"><label for="srvCapTitle">Title</label><input id="srvCapTitle" type="text" required placeholder="e.g. Letter for my birthday"></div>
+              <div class="field"><label for="srvCapWhen">Unlock at</label><input id="srvCapWhen" type="datetime-local" required></div>
+              <div class="field"><label for="srvCapText">Secret message</label><textarea id="srvCapText" rows="3" required placeholder="Write something only future-you should read…"></textarea></div>
+              <button class="btn btn-primary" type="submit">Seal capsule on server</button>
+            </form>
+            <div id="serverCapsuleList" class="stack-list"></div>
+            <div id="capsuleOpenResult"></div>
+          </div>
+          <div class="panel">
+            <h3>Legacy access</h3>
+            <p id="legacyStatus" class="legacy-status">—</p>
+            <p class="muted" id="lastActiveText"></p>
+            <form id="legacyForm" class="stack-form">
+              <div class="field"><label for="legacyTrusted">Trusted person</label><input id="legacyTrusted" type="text" placeholder="Name of trusted person"></div>
+              <div class="field"><label for="legacyEmail">Their Clavis account email (server hand-over)</label><input id="legacyEmail" type="email" placeholder="trusted-person@example.com"></div>
+              <div class="field"><label for="legacyDays">Inactive days before handover</label>
+                <select id="legacyDays"><option value="30">30 days</option><option value="90">90 days</option><option value="180">6 months</option></select></div>
+              <div class="field"><label for="legacyMsg">Message for your trusted person</label><textarea id="legacyMsg" rows="3" placeholder="Everything important is in my Clavis…"></textarea></div>
+              <button class="btn btn-primary" type="submit">Save legacy settings</button>
+            </form>
+            <button class="btn btn-ghost btn-block" id="iamHereBtn" type="button">I’m here — reset my timer</button>
+            <p class="fine-print">With an account login, this timer runs on the server: your trusted person can only claim after the deadline passes. In Local demo PIN mode it is device-only.</p>
+            <h3 style="margin-top:20px">Are you someone’s trusted person?</h3>
+            <div class="stack-form">
+              <div class="field"><label for="legacyClaimEmail">Vault owner’s email</label><input id="legacyClaimEmail" type="email" placeholder="owner@example.com"></div>
+              <button class="btn btn-primary" id="legacyClaimBtn" type="button">Request emergency access</button>
+            </div>
+            <div id="legacyPreview"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- GENERATOR -->
+      <section id="view-generator" class="view" hidden>
+        <div class="page-head"><div><h2>Password generator</h2><p class="muted">Strong, random passwords — then save them straight into the vault.</p></div></div>
+        <div class="panel max-narrow">
+          <div class="field">
+            <label for="genOutput">Generated password</label>
+            <input id="genOutput" class="mono-input" type="text" readonly placeholder="Press Generate">
+          </div>
+          <div class="strength-track"><div id="genStrengthBar" class="strength-bar"></div></div>
+          <p id="genStrengthText" class="muted">—</p>
+          <div class="field">
+            <label for="genLength">Length: <span id="genLengthVal">16</span></label>
+            <input id="genLength" type="range" min="8" max="32" value="16">
+          </div>
+          <div class="check-row">
+            <label><input type="checkbox" id="genUpper" checked> A–Z</label>
+            <label><input type="checkbox" id="genLower" checked> a–z</label>
+            <label><input type="checkbox" id="genDigits" checked> 0–9</label>
+            <label><input type="checkbox" id="genSymbols" checked> Symbols</label>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="genBtn" type="button">Generate</button>
+            <button class="btn btn-ghost" id="genCopyBtn" type="button">Copy</button>
+            <button class="btn btn-ghost" id="genSaveBtn" type="button">Save to vault</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section id="view-settings" class="view" hidden>
+        <div class="page-head"><div><h2>Settings</h2><p class="muted">Your vault, your rules.</p></div></div>
+        <div class="two-col">
+          <div class="panel">
+            <h3>Change master PIN</h3>
+            <form id="changePinForm" class="stack-form">
+              <div class="field"><label for="curPin">Current PIN</label><input id="curPin" type="password" inputmode="numeric" maxlength="4" required></div>
+              <div class="field"><label for="newPin">New PIN</label><input id="newPin" type="password" inputmode="numeric" maxlength="4" required></div>
+              <div class="field"><label for="confirmPin">Repeat new PIN</label><input id="confirmPin" type="password" inputmode="numeric" maxlength="4" required></div>
+              <button class="btn btn-primary" type="submit">Change PIN</button>
+            </form>
+          </div>
+          <div class="panel">
+            <h3>Your data</h3>
+            <p class="muted">Signed in as <strong id="settingsName">—</strong></p>
+            <div class="stack-form">
+              <button class="btn btn-ghost btn-block" id="exportBtn" type="button">Export vault (JSON)</button>
+              <div class="field"><label for="importFile">Import vault (JSON)</label><input id="importFile" type="file" accept="application/json"></div>
+              <button class="btn btn-danger btn-block" id="resetBtn" type="button">Reset vault — delete everything</button>
+            </div>
+            <p class="fine-print">Export files contain readable passwords. Keep them private, or skip exporting real secrets in this prototype. Auto-lock: 5 minutes of inactivity.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <button id="addBtnFab" class="fab-add" type="button" aria-label="Add to vault">+</button>
+  <nav class="mobile-bottom-nav" aria-label="Vault sections (mobile)">
+    <button type="button" class="mobile-nav-btn is-active" data-view="dashboard"><span class="mn-ic">⌂</span>Home</button>
+    <button type="button" class="mobile-nav-btn" data-view="family"><span class="mn-ic">◎</span>Family</button>
+    <button type="button" class="mobile-nav-btn" data-view="capsule"><span class="mn-ic">◷</span>Capsule</button>
+    <button type="button" class="mobile-nav-btn" data-view="generator"><span class="mn-ic">⚿</span>Generate</button>
+    <button type="button" class="mobile-nav-btn" data-view="settings"><span class="mn-ic">⚙</span>Settings</button>
+  </nav>
+</div>
+
+<!-- ============ ADD / EDIT MODAL ============ -->
+<div id="itemModal" class="modal-backdrop" hidden>
+  <form id="itemForm" class="modal-card">
+    <div class="panel-head">
+      <h3 id="modalTitle">Add to vault</h3>
+      <button type="button" class="btn btn-ghost" id="closeModalBtn">Close</button>
+    </div>
+    <input type="hidden" id="fId">
+    <div class="form-grid">
+      <div class="field"><label for="fTitle">Title *</label><input id="fTitle" required placeholder="e.g. Gmail, HDFC Bank, Home Wi-Fi"></div>
+      <div class="field"><label for="fCategory">Category</label><select id="fCategory"></select></div>
+      <div class="field"><label for="fUsername">Username / Account</label><input id="fUsername" placeholder="email, account no., member ID…"></div>
+      <div class="field"><label for="fSecret">Password / Secret</label>
+        <div class="inline-btn"><input id="fSecret" type="text" placeholder="Password, PIN, card number…"><button type="button" class="btn btn-ghost" id="fGenBtn">Generate</button></div>
+      </div>
+      <div class="field"><label for="fExpiry">Expiry date (optional)</label><input id="fExpiry" type="date"></div>
+      <div class="field"><label for="fUnlock">Unlock date — time capsule (optional)</label><input id="fUnlock" type="date"></div>
+      <div class="field span2"><label for="fNote">Notes / Website</label><textarea id="fNote" rows="2" placeholder="Website, recovery hint, anything important…"></textarea></div>
+      <div class="field span2"><label for="fTags">Tags (comma separated)</label><input id="fTags" placeholder="bank, important, office"></div>
+    </div>
+    <div class="check-row">
+      <label><input type="checkbox" id="fFav"> Favourite</label>
+      <label><input type="checkbox" id="fShared"> Shared with family</label>
+    </div>
+    <div class="btn-row end">
+      <button type="button" class="btn btn-ghost" id="cancelBtn">Cancel</button>
+      <button type="submit" class="btn btn-primary">Save to vault</button>
+    </div>
+  </form>
+</div>
+
+<div id="toastWrap" class="toast-wrap" aria-live="polite"></div>
+
+<script src="crypto-utils.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

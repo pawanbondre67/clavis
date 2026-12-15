@@ -1,0 +1,17 @@
+{
+  "name": "clavis",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Clavis — one-gateway personal vault (zero-knowledge web app + serverless-ready backend)",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js",
+    "test:backend": "node server/test-integration.cjs http://127.0.0.1:8899"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "pg": "^8.16.0"
+  }
+}

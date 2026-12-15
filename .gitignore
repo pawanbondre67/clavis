@@ -1,0 +1,33 @@
+# ── Dependencies (reinstalled via npm ci from package-lock.json) ──
+node_modules/
+
+# ── Runtime data & secrets — NEVER commit ──
+server/data.json
+server/data.json.tmp
+server/.server-secret
+
+# ── Local TLS certificate / private key (LAN dev only) ──
+server/cert.pem
+server/key.pem
+*.pem
+*.key
+
+# ── Env files & secrets ──
+.env
+.env.*
+!.env.example
+
+# ── Vault exports / backups (contain private metadata) ──
+clavis-backup-*.json
+tijori-backup-*.json
+
+# ── Platform local state ──
+.vercel/
+.gcloud/
+
+# ── Logs, temp & OS/editor files ──
+*.log
+*.tmp
+.DS_Store
+.vscode/
+.idea/

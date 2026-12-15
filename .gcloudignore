@@ -1,0 +1,9 @@
+node_modules
+server/data.json
+server/data.json.tmp
+server/.server-secret
+server/cert.pem
+server/key.pem
+server/test-integration.cjs
+clavis-backup-*.json
+.git

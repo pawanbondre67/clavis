@@ -1,0 +1,20 @@
+# Render Blueprint — free web service + Neon Postgres (external, persistent).
+# Free plan sleeps after ~15 min idle (cold start ~1 min on next visit).
+# Data is safe: everything lives in Neon, not the container filesystem.
+# Before first deploy: create a Neon project (Singapore), then paste its
+# pooled connection string when Render prompts for DATABASE_URL.
+services:
+  - type: web
+    name: clavis
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - key: CLAVIS_NO_TLS
+        value: "1"
+      - key: DATABASE_URL
+        sync: false
+      - key: CLAVIS_SERVER_SECRET
+        generateValue: true

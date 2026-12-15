@@ -1,0 +1,11 @@
+# Domain: vault.pawann.space  (subdomain — pawann.space root/www stay pointed at the Vercel portfolio)
+# DNS: in Namecheap Advanced DNS add  A  Host=vault  Value=<VPS public IP>
+# Caddy will obtain and renew the HTTPS certificate automatically.
+vault.pawann.space {
+	reverse_proxy tijori:8123
+	encode gzip
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+	}
+}

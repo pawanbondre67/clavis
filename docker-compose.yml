@@ -1,0 +1,31 @@
+services:
+  tijori:
+    build: .
+    environment:
+      CLAVIS_NO_TLS: "1"
+      CLAVIS_PORT: "8123"
+      CLAVIS_DATA: /app/data/data.json
+      CLAVIS_SECRET_FILE: /app/data/.server-secret
+    volumes:
+      - clavis_data:/app/data
+    expose:
+      - "8123"
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - tijori
+    restart: unless-stopped
+
+volumes:
+  clavis_data:
+  caddy_data:
+  caddy_config:
