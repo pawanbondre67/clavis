@@ -285,3 +285,21 @@ input::placeholder{color:var(--faint)}
   .orb-a{width:320px;height:320px}
   .orb-b{width:300px;height:300px}
 }
+
+/* ---- Icons (Phosphor, self-hosted) ---- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn .ph{font-size:18px;line-height:1}
+.nav-btn{display:flex;align-items:center;gap:10px}
+.nav-btn .ph{font-size:19px;line-height:1}
+.cat-label{display:inline-flex;align-items:center;gap:8px;min-width:0}
+.cat-btn .ph{font-size:17px;line-height:1}
+.mini-btn{display:inline-flex;align-items:center;gap:6px}
+.mini-btn .ph{font-size:15px;line-height:1}
+.fav-btn .ph{font-size:20px;line-height:1}
+.mobile-nav-btn .ph{font-size:20px;line-height:1}
+.home-feature .avatar .ph{font-size:21px;line-height:1}
+.search-wrap{position:relative}
+.search-icon{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--faint);font-size:18px;pointer-events:none;z-index:1}
+.search-wrap input{padding-left:44px}
+.list-row .ph{font-size:17px;margin-right:6px;color:var(--accent)}
+.field label .ph{font-size:15px;margin-right:4px;color:var(--accent)}

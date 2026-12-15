@@ -8,6 +8,7 @@
 <meta name="description" content="A personal web vault for passwords, IDs, cards, notes, family sharing, legacy access and time capsules — behind one master PIN.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/icons/phosphor.css">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -25,22 +26,22 @@
       <h1>One key.<br>Your whole life,<br>safely inside.</h1>
       <p class="landing-sub">Passwords, IDs, bank details, family sharing, legacy access and time capsules — behind one gateway.</p>
       <div class="landing-cta">
-        <button id="landingLoginBtn" class="btn btn-primary" type="button">Log in</button>
-        <button id="landingRegisterBtn" class="btn btn-ghost" type="button">Create account</button>
+        <button id="landingLoginBtn" class="btn btn-primary" type="button"><i class="ph ph-sign-in"></i> Log in</button>
+        <button id="landingRegisterBtn" class="btn btn-ghost" type="button"><i class="ph ph-user-plus"></i> Create account</button>
       </div>
       <div class="home-features">
         <article class="home-feature">
-          <span class="avatar">V</span>
+          <span class="avatar"><i class="ph ph-vault"></i></span>
           <h3>Vault</h3>
           <p>Passwords, cards, IDs and documents — encrypted on your device, synced privately.</p>
         </article>
         <article class="home-feature">
-          <span class="avatar">F</span>
+          <span class="avatar"><i class="ph ph-users"></i></span>
           <h3>Family</h3>
           <p>Share only the items you choose with trusted people. Read-only, instantly revocable.</p>
         </article>
         <article class="home-feature">
-          <span class="avatar">C</span>
+          <span class="avatar"><i class="ph ph-hourglass"></i></span>
           <h3>Capsule &amp; Legacy</h3>
           <p>Sealed future messages, plus a trusted hand-over if you ever go inactive.</p>
         </article>
@@ -56,7 +57,7 @@
   <div class="auth-panel">
     <!-- Account (synced, zero-knowledge backend) -->
     <div id="accountPanel">
-      <button id="backToHomeBtn" class="link-btn back-btn" type="button">← Back to home</button>
+      <button id="backToHomeBtn" class="link-btn back-btn" type="button"><i class="ph ph-arrow-left"></i> Back to home</button>
       <div class="login-brand">
         <div class="vault-ring" aria-hidden="true"><span class="vault-ring-core">C</span></div>
         <div>
@@ -65,7 +66,7 @@
         </div>
       </div>
       <div id="deviceUnlockWrap" hidden>
-        <button id="deviceUnlockBtn" class="btn btn-primary btn-block" type="button">Unlock this device</button>
+        <button id="deviceUnlockBtn" class="btn btn-primary btn-block" type="button"><i class="ph ph-fingerprint"></i> Unlock this device</button>
         <p class="muted center-text">Saved session found on this device.</p>
         <button id="forgetDeviceBtn" class="link-btn" type="button">Forget this device</button>
       </div>
@@ -82,7 +83,7 @@
         <div class="field" id="acctConfirmWrap" hidden><label for="acctPassword2">Repeat master password</label><input id="acctPassword2" type="password" autocomplete="new-password"></div>
         <label class="check-row remember-row"><input type="checkbox" id="acctRemember" checked> Remember this device</label>
         <p id="acctError" class="error-text" role="alert"></p>
-        <button class="btn btn-primary btn-block" id="acctSubmit" type="submit">Log in &amp; unlock vault</button>
+        <button class="btn btn-primary btn-block" id="acctSubmit" type="submit"><i class="ph ph-lock"></i> Log in &amp; unlock vault</button>
       </form>
       <p class="fine-print">Keep your master password safe (password manager / written copy offline). Nobody — not even the server — can reset it for you. Once logged in, use Settings → Export for an encrypted backup.</p>
     </div>
@@ -95,28 +96,29 @@
   <header class="topbar">
     <div class="topbar-brand"><span class="mini-ring">C</span><span>Clavis</span></div>
     <div class="search-wrap">
+      <i class="ph ph-magnifying-glass search-icon" aria-hidden="true"></i>
       <label class="sr-only" for="globalSearch">Search your vault</label>
       <input id="globalSearch" type="search" placeholder="Search your life… try “bank”, “wifi”, “passport”">
     </div>
-    <button id="addBtnTop" class="btn btn-primary" type="button">+ Add</button>
-    <button id="lockBtn" class="btn btn-ghost" type="button">Lock vault</button>
+    <button id="addBtnTop" class="btn btn-primary" type="button"><i class="ph ph-plus"></i> Add</button>
+    <button id="lockBtn" class="btn btn-ghost" type="button"><i class="ph ph-lock"></i> Lock vault</button>
   </header>
 
   <div class="app-layout">
     <aside class="sidebar">
       <nav class="side-nav" aria-label="Vault sections">
-        <button class="nav-btn is-active" data-view="dashboard" type="button">Dashboard</button>
-        <button class="nav-btn" data-view="family" type="button">Family vault</button>
-        <button class="nav-btn" data-view="capsule" type="button">Capsule &amp; Legacy</button>
-        <button class="nav-btn" data-view="generator" type="button">Password generator</button>
-        <button class="nav-btn" data-view="settings" type="button">Settings</button>
+        <button class="nav-btn is-active" data-view="dashboard" type="button"><i class="ph ph-house"></i> Dashboard</button>
+        <button class="nav-btn" data-view="family" type="button"><i class="ph ph-users"></i> Family vault</button>
+        <button class="nav-btn" data-view="capsule" type="button"><i class="ph ph-hourglass"></i> Capsule &amp; Legacy</button>
+        <button class="nav-btn" data-view="generator" type="button"><i class="ph ph-key"></i> Password generator</button>
+        <button class="nav-btn" data-view="settings" type="button"><i class="ph ph-gear-six"></i> Settings</button>
       </nav>
       <p class="side-label">Categories</p>
       <div id="categoryList" class="category-list"></div>
       <div class="side-card">
         <p class="side-card-title">Legacy check</p>
         <p id="legacyMini" class="side-card-text">—</p>
-        <button id="iamHereBtnSide" class="btn btn-ghost btn-block" type="button">I’m here — reset timer</button>
+        <button id="iamHereBtnSide" class="btn btn-ghost btn-block" type="button"><i class="ph ph-check"></i> I’m here — reset timer</button>
       </div>
     </aside>
 
@@ -128,7 +130,7 @@
             <h2 id="userGreeting">Namaste</h2>
             <p id="vaultSubtitle" class="muted">Your vault is unlocked.</p>
           </div>
-          <button class="btn btn-primary" id="addBtnMain" type="button">+ Add to vault</button>
+          <button class="btn btn-primary" id="addBtnMain" type="button"><i class="ph ph-plus"></i> Add to vault</button>
         </div>
         <div id="mobileCategoryChips" class="mobile-chips" aria-label="Categories"></div>
 
@@ -157,7 +159,7 @@
         <div id="emptyState" class="empty-state" hidden>
           <p class="empty-title">Nothing here yet</p>
           <p class="muted">Add your first password, ID or note — it will live safely behind your PIN.</p>
-          <button class="btn btn-primary" id="emptyAddBtn" type="button">+ Add to vault</button>
+          <button class="btn btn-primary" id="emptyAddBtn" type="button"><i class="ph ph-plus"></i> Add to vault</button>
         </div>
       </section>
 
@@ -200,7 +202,7 @@
               <div class="field"><label for="srvCapTitle">Title</label><input id="srvCapTitle" type="text" required placeholder="e.g. Letter for my birthday"></div>
               <div class="field"><label for="srvCapWhen">Unlock at</label><input id="srvCapWhen" type="datetime-local" required></div>
               <div class="field"><label for="srvCapText">Secret message</label><textarea id="srvCapText" rows="3" required placeholder="Write something only future-you should read…"></textarea></div>
-              <button class="btn btn-primary" type="submit">Seal capsule on server</button>
+              <button class="btn btn-primary" type="submit"><i class="ph ph-lock-key"></i> Seal capsule on server</button>
             </form>
             <div id="serverCapsuleList" class="stack-list"></div>
             <div id="capsuleOpenResult"></div>
@@ -215,12 +217,12 @@
               <div class="field"><label for="legacyMsg">Message for your trusted person</label><textarea id="legacyMsg" rows="3" placeholder="Everything important is in my Clavis…"></textarea></div>
               <button class="btn btn-primary" type="submit">Save legacy settings</button>
             </form>
-            <button class="btn btn-ghost btn-block" id="iamHereBtn" type="button">I’m here — reset my timer</button>
+            <button class="btn btn-ghost btn-block" id="iamHereBtn" type="button"><i class="ph ph-check"></i> I’m here — reset my timer</button>
             <p class="fine-print">This timer runs on the server: your trusted person can only claim access after the deadline passes, and only with their own account.</p>
             <h3 style="margin-top:20px">Are you someone’s trusted person?</h3>
             <div class="stack-form">
               <div class="field"><label for="legacyClaimEmail">Vault owner’s email</label><input id="legacyClaimEmail" type="email" placeholder="owner@example.com"></div>
-              <button class="btn btn-primary" id="legacyClaimBtn" type="button">Request emergency access</button>
+              <button class="btn btn-primary" id="legacyClaimBtn" type="button"><i class="ph ph-shield-check"></i> Request emergency access</button>
             </div>
             <div id="legacyPreview"></div>
           </div>
@@ -248,9 +250,9 @@
             <label><input type="checkbox" id="genSymbols" checked> Symbols</label>
           </div>
           <div class="btn-row">
-            <button class="btn btn-primary" id="genBtn" type="button">Generate</button>
-            <button class="btn btn-ghost" id="genCopyBtn" type="button">Copy</button>
-            <button class="btn btn-ghost" id="genSaveBtn" type="button">Save to vault</button>
+            <button class="btn btn-primary" id="genBtn" type="button"><i class="ph ph-sparkle"></i> Generate</button>
+            <button class="btn btn-ghost" id="genCopyBtn" type="button"><i class="ph ph-copy"></i> Copy</button>
+            <button class="btn btn-ghost" id="genSaveBtn" type="button"><i class="ph ph-floppy-disk"></i> Save to vault</button>
           </div>
         </div>
       </section>
@@ -263,17 +265,17 @@
             <h3>Account</h3>
             <p class="muted">Signed in as <strong id="settingsName">—</strong></p>
             <div class="stack-list">
-              <div class="list-row"><span>Master password<br><span class="list-row-sub">Never sent to the server — decryption happens only on this device.</span></span></div>
-              <div class="list-row"><span>Auto-lock<br><span class="list-row-sub">Vault locks after 5 minutes of inactivity.</span></span></div>
-              <div class="list-row"><span>Sync<br><span class="list-row-sub">Encrypted vault syncs across your devices on login.</span></span></div>
+              <div class="list-row"><span><i class="ph ph-lock-key"></i> Master password<br><span class="list-row-sub">Never sent to the server — decryption happens only on this device.</span></span></div>
+              <div class="list-row"><span><i class="ph ph-timer"></i> Auto-lock<br><span class="list-row-sub">Vault locks after 5 minutes of inactivity.</span></span></div>
+              <div class="list-row"><span><i class="ph ph-cloud-arrow-up"></i> Sync<br><span class="list-row-sub">Encrypted vault syncs across your devices on login.</span></span></div>
             </div>
             <button class="btn btn-ghost btn-block" id="forgetDeviceBtnSettings" type="button">Forget this device</button>
           </div>
           <div class="panel">
             <h3>Your data</h3>
             <div class="stack-form">
-              <button class="btn btn-ghost btn-block" id="exportBtn" type="button">Export encrypted backup</button>
-              <div class="field"><label for="importFile">Import encrypted backup</label><input id="importFile" type="file" accept="application/json"></div>
+              <button class="btn btn-ghost btn-block" id="exportBtn" type="button"><i class="ph ph-download-simple"></i> Export encrypted backup</button>
+              <div class="field"><label for="importFile"><i class="ph ph-upload-simple"></i> Import encrypted backup</label><input id="importFile" type="file" accept="application/json"></div>
             </div>
             <p class="fine-print">Backups stay encrypted with your vault key — only someone with your master password can open them. Keep the file private and pair it with your password.</p>
           </div>
@@ -283,11 +285,11 @@
   </div>
   <button id="addBtnFab" class="fab-add" type="button" aria-label="Add to vault">+</button>
   <nav class="mobile-bottom-nav" aria-label="Vault sections (mobile)">
-    <button type="button" class="mobile-nav-btn is-active" data-view="dashboard"><span class="mn-ic">⌂</span>Home</button>
-    <button type="button" class="mobile-nav-btn" data-view="family"><span class="mn-ic">◎</span>Family</button>
-    <button type="button" class="mobile-nav-btn" data-view="capsule"><span class="mn-ic">◷</span>Capsule</button>
-    <button type="button" class="mobile-nav-btn" data-view="generator"><span class="mn-ic">⚿</span>Generate</button>
-    <button type="button" class="mobile-nav-btn" data-view="settings"><span class="mn-ic">⚙</span>Settings</button>
+    <button type="button" class="mobile-nav-btn is-active" data-view="dashboard"><i class="ph ph-house mn-ic"></i>Home</button>
+    <button type="button" class="mobile-nav-btn" data-view="family"><i class="ph ph-users mn-ic"></i>Family</button>
+    <button type="button" class="mobile-nav-btn" data-view="capsule"><i class="ph ph-hourglass mn-ic"></i>Capsule</button>
+    <button type="button" class="mobile-nav-btn" data-view="generator"><i class="ph ph-key mn-ic"></i>Generate</button>
+    <button type="button" class="mobile-nav-btn" data-view="settings"><i class="ph ph-gear-six mn-ic"></i>Settings</button>
   </nav>
 </div>
 
@@ -296,7 +298,7 @@
   <form id="itemForm" class="modal-card">
     <div class="panel-head">
       <h3 id="modalTitle">Add to vault</h3>
-      <button type="button" class="btn btn-ghost" id="closeModalBtn">Close</button>
+      <button type="button" class="btn btn-ghost" id="closeModalBtn"><i class="ph ph-x"></i> Close</button>
     </div>
     <input type="hidden" id="fId">
     <div class="form-grid">
@@ -304,7 +306,7 @@
       <div class="field"><label for="fCategory">Category</label><select id="fCategory"></select></div>
       <div class="field"><label for="fUsername" id="fUsernameLabel">Username / Account</label><input id="fUsername" placeholder="email, account no., member ID…"></div>
       <div class="field"><label for="fSecret" id="fSecretLabel">Password / Secret</label>
-        <div class="inline-btn"><input id="fSecret" type="text" placeholder="Password, PIN, card number…"><button type="button" class="btn btn-ghost" id="fGenBtn">Generate</button></div>
+        <div class="inline-btn"><input id="fSecret" type="text" placeholder="Password, PIN, card number…"><button type="button" class="btn btn-ghost" id="fGenBtn"><i class="ph ph-sparkle"></i> Generate</button></div>
       </div>
       <div class="field"><label for="fExpiry">Expiry date (optional)</label><input id="fExpiry" type="date"></div>
       <div class="field"><label for="fNote">Notes / Website</label><textarea id="fNote" rows="2" placeholder="Website, recovery hint, anything important…"></textarea></div>
@@ -318,7 +320,7 @@
     </div>
     <div class="btn-row end">
       <button type="button" class="btn btn-ghost" id="cancelBtn">Cancel</button>
-      <button type="submit" class="btn btn-primary">Save to vault</button>
+      <button type="submit" class="btn btn-primary"><i class="ph ph-check"></i> Save to vault</button>
     </div>
   </form>
 </div>

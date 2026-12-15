@@ -316,8 +316,8 @@ async function api(req, res, url) {
   return sendJson(res, 404, { error: 'Not found.' });
 }
 
-const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.md': 'text/markdown; charset=utf-8', '.json': 'application/json' };
-const STATIC_OK = new Set(['/index.html', '/styles.css', '/app.js', '/crypto-utils.js', '/README.md']);
+const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.md': 'text/markdown; charset=utf-8', '.json': 'application/json', '.woff2': 'font/woff2', '.woff': 'font/woff' };
+const STATIC_OK = new Set(['/index.html', '/styles.css', '/app.js', '/crypto-utils.js', '/README.md', '/assets/icons/phosphor.css', '/assets/icons/Phosphor.woff2', '/assets/icons/Phosphor.woff']);
 function serveStatic(req, res, url) {
   const file = url.pathname === '/' ? '/index.html' : url.pathname;
   if (!STATIC_OK.has(file)) { res.writeHead(404); return res.end('Not found'); }
@@ -329,7 +329,7 @@ function serveStatic(req, res, url) {
       'Content-Type': MIME[path.extname(file)] || 'application/octet-stream',
       'Cache-Control': file.endsWith('.html') ? 'no-cache' : 'max-age=300',
       'X-Content-Type-Options': 'nosniff',
-      'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'",
+      'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'",
       'Referrer-Policy': 'no-referrer',
     });
     res.end(data);

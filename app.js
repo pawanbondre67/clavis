@@ -6,6 +6,11 @@
 
 const CATEGORIES = ['Passwords', 'Bank & Money', 'IDs & Documents', 'Cards', 'Social', 'Work', 'Family & Home', 'Notes', 'Subscriptions', 'Health', 'Emergency'];
 /* Category-aware form: core fields stay, labels + extra fields adapt. */
+const CATEGORY_ICONS = {
+  'All': 'ph-stack', 'Passwords': 'ph-key', 'Bank & Money': 'ph-coins', 'IDs & Documents': 'ph-identification-card',
+  'Cards': 'ph-credit-card', 'Social': 'ph-chats-circle', 'Work': 'ph-briefcase', 'Family & Home': 'ph-house',
+  'Notes': 'ph-note-pencil', 'Subscriptions': 'ph-repeat', 'Health': 'ph-heart', 'Emergency': 'ph-lifebuoy',
+};
 const USERNAME_LABELS = {
   'Passwords': 'Email / username', 'Bank & Money': 'Account number', 'IDs & Documents': 'Document number',
   'Cards': 'Card number', 'Social': 'Email / username', 'Work': 'Employee ID / username',
@@ -203,7 +208,7 @@ function renderCategories() {
   const counts = { All: data.items.length };
   CATEGORIES.forEach((c) => counts[c] = data.items.filter((i) => i.category === c).length);
   const html = ['All', ...CATEGORIES].map((c) =>
-    `<button type="button" class="cat-btn ${currentCategory === c ? 'is-active' : ''}" data-cat="${esc(c)}"><span>${esc(c)}</span><span class="cat-count">${counts[c] || 0}</span></button>`).join('');
+    `<button type="button" class="cat-btn ${currentCategory === c ? 'is-active' : ''}" data-cat="${esc(c)}"><span class="cat-label"><i class="ph ${CATEGORY_ICONS[c] || 'ph-tag'}"></i>${esc(c)}</span><span class="cat-count">${counts[c] || 0}</span></button>`).join('');
   $('categoryList').innerHTML = html;
   const mc = $('mobileCategoryChips');
   if (mc) mc.innerHTML = html;
@@ -222,8 +227,8 @@ function itemCard(item) {
   let secretHtml = '';
   if (item.secret) {
     secretHtml = `<div class="secret-row"><span class="secret-val">${shown ? esc(item.secret) : '••••••••••'}</span>
-      <button type="button" class="mini-btn" data-action="toggle-secret" data-id="${item.id}">${shown ? 'Hide' : 'Show'}</button>
-      <button type="button" class="mini-btn" data-action="copy" data-id="${item.id}">Copy</button></div>`;
+      <button type="button" class="mini-btn" data-action="toggle-secret" data-id="${item.id}">${shown ? '<i class="ph ph-eye-slash"></i> Hide' : '<i class="ph ph-eye"></i> Show'}</button>
+      <button type="button" class="mini-btn" data-action="copy" data-id="${item.id}"><i class="ph ph-copy"></i> Copy</button></div>`;
   }
   const badges = [`<span class="badge">${esc(item.category)}</span>`,
     ...(item.shared ? ['<span class="badge badge-shared">Shared with family</span>'] : []),
@@ -232,15 +237,15 @@ function itemCard(item) {
     <div class="item-top">
       <span class="avatar">${initial}</span>
       <div><div class="item-title">${esc(item.title)}</div>${item.username ? `<div class="item-user">${esc(item.username)}</div>` : ''}</div>
-      <button type="button" class="fav-btn ${item.fav ? 'is-fav' : ''}" data-action="fav" data-id="${item.id}" aria-label="Toggle favourite">${item.fav ? '★' : '☆'}</button>
+      <button type="button" class="fav-btn ${item.fav ? 'is-fav' : ''}" data-action="fav" data-id="${item.id}" aria-label="Toggle favourite"><i class="ph ph-star"></i></button>
     </div>
     <div class="badge-row">${badges}</div>
     ${secretHtml}
     ${extraHtml(item)}
     ${item.note ? `<p class="item-note">${esc(item.note)}</p>` : ''}
     <div class="item-actions">
-      <button type="button" class="mini-btn" data-action="edit" data-id="${item.id}">Edit</button>
-      <button type="button" class="mini-btn" data-action="delete" data-id="${item.id}">Delete</button>
+      <button type="button" class="mini-btn" data-action="edit" data-id="${item.id}"><i class="ph ph-pencil-simple"></i> Edit</button>
+      <button type="button" class="mini-btn" data-action="delete" data-id="${item.id}"><i class="ph ph-trash"></i> Delete</button>
     </div>
   </article>`;
 }
@@ -271,7 +276,7 @@ function renderExpiry() {
 }
 function renderFamily() {
   $('contactsList').innerHTML = data.contacts.length
-    ? data.contacts.map((c) => `<div class="list-row"><span><span class="list-row-title">${esc(c.name)}</span> <span class="muted">· ${esc(c.relation)}</span>${c.phone ? `<div class="list-row-sub">${esc(c.phone)}</div>` : ''}${c.email ? `<div class="list-row-sub">${esc(c.email)}</div>` : ''}</span><span>${c.email ? `<button type="button" class="mini-btn" data-share-contact="${c.id}">Share vault key</button> ` : ''}<button type="button" class="mini-btn" data-contact-delete="${c.id}">Remove</button></span></div>`).join('')
+    ? data.contacts.map((c) => `<div class="list-row"><span><span class="list-row-title">${esc(c.name)}</span> <span class="muted">· ${esc(c.relation)}</span>${c.phone ? `<div class="list-row-sub">${esc(c.phone)}</div>` : ''}${c.email ? `<div class="list-row-sub">${esc(c.email)}</div>` : ''}</span><span>${c.email ? `<button type="button" class="mini-btn" data-share-contact="${c.id}"><i class="ph ph-users"></i> Share vault key</button> ` : ''}<button type="button" class="mini-btn" data-contact-delete="${c.id}">Remove</button></span></div>`).join('')
     : '<p class="muted">No trusted contacts yet. Add family or a close friend.</p>';
   const shared = data.items.filter((i) => i.shared);
   $('sharedCount').textContent = `${shared.length} item${shared.length === 1 ? '' : 's'}`;
@@ -614,7 +619,7 @@ function setAcctMode(m) {
   $('acctNameWrap').hidden = !reg;
   $('acctConfirmWrap').hidden = !reg;
   $('acctHeading').textContent = reg ? 'Create your account' : 'Log in to your vault';
-  $('acctSubmit').textContent = reg ? 'Create account & vault' : 'Log in & unlock vault';
+  $('acctSubmit').innerHTML = reg ? '<i class="ph ph-user-plus"></i> Create account & vault' : '<i class="ph ph-lock"></i> Log in & unlock vault';
   $('acctPassword').autocomplete = reg ? 'new-password' : 'current-password';
   $('acctError').textContent = '';
 }
@@ -671,7 +676,7 @@ async function accountAuth(e) {
     err.textContent = ex.message || 'Login failed. Is the backend running (node server/server.js)?';
   } finally {
     btn.disabled = false;
-    btn.textContent = acctMode === 'register' ? 'Create account & vault' : 'Log in & unlock vault';
+    btn.innerHTML = acctMode === 'register' ? '<i class="ph ph-user-plus"></i> Create account & vault' : '<i class="ph ph-lock"></i> Log in & unlock vault';
   }
 }
 function refreshServerFeatures() {
