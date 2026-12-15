@@ -1,11 +1,14 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "functions": {
-    "api/[...path].js": {
+    "api/index.js": {
       "regions": ["sin1"],
       "maxDuration": 60
     }
   },
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "/api/index?__clavis_path=:path*" }
+  ],
   "headers": [
     {
       "source": "/(.*)",

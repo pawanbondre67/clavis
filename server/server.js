@@ -353,6 +353,10 @@ async function ensureStorageForRequest() {
 const handler = async (req, res) => {
   try {
     const url = new URL(req.url, 'http://x');
+    // Vercel rewrite (vercel.json) forwards /api/* to /api/index and carries
+    // the original sub-path in __clavis_path — restore the logical pathname.
+    const rewritten = url.searchParams.get('__clavis_path');
+    if (rewritten) url.pathname = '/api/' + rewritten.replace(/^\/+/, '');
     if (url.pathname.startsWith('/api/')) {
       await ensureStorageForRequest();
       wrapResponseFlush(res);

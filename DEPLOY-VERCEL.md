@@ -11,7 +11,7 @@ Set them only in the Vercel project Environment Variables.**
 | Part | Where |
 |---|---|
 | Static app (`index.html`, styles, JS) | Vercel project root = `clavis/` |
-| API `/api/*` | `api/[...path].js` catch-all function → `server/server.js` handler (stateless: loads DB from Postgres per request, saves before responding) |
+| API `/api/*` | `api/index.js` function + `vercel.json` rewrite (`/api/:path*` → `/api/index?__clavis_path=:path*`) → `server/server.js` handler (stateless: loads DB from Postgres per request, saves before responding). Note: plain Vercel catch-all files only match one path segment, hence the explicit rewrite. |
 | Database | Neon Postgres via `DATABASE_URL` (server resolves `sin1` region in `vercel.json`, next to Neon Singapore) |
 | Capsule secret | `CLAVIS_SERVER_SECRET` env var in Vercel settings |
 
