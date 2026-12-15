@@ -109,11 +109,17 @@ function scorePassword(pw) {
   return Math.min(4, s);
 }
 function strengthLabel(score) { return ['—', 'Weak', 'Fair', 'Good', 'Strong'][score] || '—'; }
-function toast(msg) {
+function toast(msg, type) {
+  const kind = type || (/fail|error|wrong|expired|invalid/i.test(msg) ? 'error' : 'success');
+  const icon = kind === 'error' ? 'ph-x-circle' : kind === 'warn' ? 'ph-warning-circle' : 'ph-check-circle';
   const t = document.createElement('div');
-  t.className = 'toast'; t.textContent = msg;
+  t.className = 'toast toast-' + kind;
+  t.setAttribute('role', 'status');
+  t.innerHTML = `<i class="ph ${icon} toast-icon"></i><span class="toast-msg">${esc(msg)}</span><button type="button" class="toast-close" aria-label="Dismiss"><i class="ph ph-x"></i></button><span class="toast-progress"></span>`;
+  const dismiss = () => { t.classList.add('toast-exit'); setTimeout(() => t.remove(), 220); };
+  t.querySelector('.toast-close').addEventListener('click', dismiss);
   $('toastWrap').appendChild(t);
-  setTimeout(() => t.remove(), 2800);
+  setTimeout(dismiss, 3200);
 }
 function generatePassword(len, upper, lower, digits, symbols) {
   let pool = '', sets = [];
